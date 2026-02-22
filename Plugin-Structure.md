@@ -45,7 +45,7 @@ plugins/<name>/
 {
   "name": "my-plugin",
   "description": "What this plugin provides",
-  "version": "0.0.12"
+  "version": "X.Y.Z"
 }
 ```
 

@@ -2,7 +2,7 @@
 
 Curated skills marketplace for [Claude Code](https://docs.anthropic.com/en/docs/claude-code).
 
-**Version:** 0.0.12 | **Repo:** [simpleapps-com/augur-skills](https://github.com/simpleapps-com/augur-skills)
+**Repo:** [simpleapps-com/augur-skills](https://github.com/simpleapps-com/augur-skills)
 
 ---
 

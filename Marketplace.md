@@ -21,7 +21,7 @@ The marketplace JSON is the index that tells Claude Code (and the CLI) what plug
       "name": "simpleapps",
       "description": "SimpleApps plugin bundle",
       "source": "./plugins/simpleapps",
-      "version": "0.0.12"
+      "version": "X.Y.Z"
     }
   ]
 }

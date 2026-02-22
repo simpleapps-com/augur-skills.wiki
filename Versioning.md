@@ -14,7 +14,7 @@ The `VERSION` file at the repo root contains the canonical version. All other ve
 
 All versions MUST stay in sync:
 
-1. `VERSION` — single line, e.g. `0.0.12`
+1. `VERSION` — single line, e.g. `X.Y.Z`
 2. `.claude-plugin/marketplace.json` — top-level `version` field
 3. `.claude-plugin/marketplace.json` — each plugin entry `version` field
 4. `packages/cli/package.json` — `version` field
