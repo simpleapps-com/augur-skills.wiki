@@ -2,6 +2,12 @@
 
 How the augur-skills monorepo is organized. Read this to understand how the marketplace, plugins, and CLI relate to each other.
 
+## Why This Structure?
+
+Claude Code skills are static markdown files — no compilation, no runtime dependencies. This means the marketplace doesn't need a registry server, package resolution, or build pipeline. A git repo with a JSON index and a thin CLI is sufficient.
+
+The three-layer design (marketplace → plugins → CLI) separates concerns: the marketplace curates, plugins bundle, and the CLI distributes. Adding a new plugin means adding a directory and a JSON entry — no infrastructure changes.
+
 ## Monorepo Structure
 
 ```
@@ -30,19 +36,23 @@ The repo root is the marketplace. `.claude-plugin/marketplace.json` registers al
 
 Each plugin is a directory under `plugins/`. Plugins bundle related skills, commands, and agents. They are **static markdown** — not pnpm workspaces or compiled code.
 
-Skills are namespaced as `plugin-name:skill-name`.
+Skills are namespaced as `plugin-name:skill-name`. This prevents collisions when multiple plugins define skills with similar names.
 
 See [[Plugin-Structure#directory-layout]] for the required files and directories.
 
 ### 3. CLI
 
-`packages/cli/` is the npm package (`augur-skills`). It provides:
-- `list` — Show available skills
-- `install <plugin>` — Install all skills from a plugin
-- `install <plugin>:<skill>` — Install a single skill
-- `uninstall <plugin>` — Remove installed skills
+`packages/cli/` is the npm package (`augur-skills`). It provides a simple interface for users who prefer npm over Claude Code's marketplace commands:
 
-Install targets:
+| Command | Purpose |
+|---------|---------|
+| `list` | Show available skills |
+| `install <plugin>` | Install all skills from a plugin |
+| `install <plugin>:<skill>` | Install a single skill |
+| `uninstall <plugin>` | Remove installed skills |
+
+Install scopes:
+
 | Scope | Target | Use Case |
 |-------|--------|----------|
 | `--scope user` (default) | `~/.claude/skills/` | Available across all projects |

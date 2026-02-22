@@ -2,6 +2,10 @@
 
 How to configure the marketplace registry. The marketplace is defined by `.claude-plugin/marketplace.json` at the repo root.
 
+## Why a Marketplace File?
+
+The marketplace JSON is the index that tells Claude Code (and the CLI) what plugins exist and where to find them. Without it, there's no way to discover or install plugins from this repo. The `owner` field identifies who maintains the marketplace. The `version` field ensures the CLI and all plugins stay in sync.
+
 ## Required Fields
 
 ```json
@@ -17,7 +21,7 @@ How to configure the marketplace registry. The marketplace is defined by `.claud
       "name": "simpleapps",
       "description": "SimpleApps plugin bundle",
       "source": "./plugins/simpleapps",
-      "version": "0.0.11"
+      "version": "0.0.12"
     }
   ]
 }
@@ -40,6 +44,14 @@ How to configure the marketplace registry. The marketplace is defined by `.claud
 | `description` | MUST | Brief description |
 | `source` | MUST | Relative path (e.g., `./plugins/<name>`) |
 | `version` | MUST | SemVer version, MUST match `VERSION` file |
+
+## Adding a Plugin to the Marketplace
+
+1. Create the plugin directory (see [[Plugin-Structure#creating-a-new-plugin]])
+2. Add a new entry to the `plugins` array in `marketplace.json`
+3. Set `source` to the relative path of the plugin directory
+4. Set `version` to match the current `VERSION` file
+5. Run `pnpm validate-skills` to verify
 
 ## Version Sync
 

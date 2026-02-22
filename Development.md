@@ -1,6 +1,13 @@
 # Development
 
-How to build, test, and release augur-skills. Read this before contributing.
+How to build, test, and contribute to augur-skills. Read this before making changes.
+
+## Why These Tools?
+
+- **pnpm** over npm/yarn — faster installs, strict dependency resolution, native workspace support
+- **vitest** over jest — native ESM support (this project is `"type": "module"`), faster execution, compatible API
+- **tsup** over tsc — bundles to a single file for the CLI, handles ESM output cleanly
+- **TypeScript** — only the CLI is TypeScript. Plugins are static markdown, no compilation needed
 
 ## Tech Stack
 
@@ -13,6 +20,27 @@ How to build, test, and release augur-skills. Read this before contributing.
 | **commander** | CLI parsing |
 | **Node 18+** | Runtime |
 
+## Local Setup
+
+```bash
+# Clone repo and wiki side by side
+git clone https://github.com/simpleapps-com/augur-skills.git repo
+git clone https://github.com/simpleapps-com/augur-skills.wiki.git wiki
+
+# Install dependencies
+cd repo
+pnpm install
+```
+
+The project layout SHOULD be:
+```
+skills/
+├── repo/    # This repository
+└── wiki/    # GitHub wiki (cloned separately)
+```
+
+Wiki pages reference repo files and vice versa via relative paths (`../../wiki/`).
+
 ## Commands
 
 ```bash
@@ -23,6 +51,25 @@ pnpm test:coverage      # Run tests with coverage
 pnpm typecheck          # TypeScript check
 pnpm validate-skills    # Validate SKILL.md frontmatter
 ```
+
+## Day-to-Day Workflow
+
+1. Create a branch or work on `main` (small team, direct push is fine)
+2. Make changes — edit skills (markdown) or CLI (TypeScript)
+3. Run `pnpm typecheck && pnpm test` before committing
+4. Run `pnpm validate-skills` if you changed any SKILL.md files
+5. Commit using conventional format (see [[#conventions]])
+6. Push to `main`
+
+For version bumps and releases, see [[Versioning#version-bump-procedure]].
+
+## Contributing a New Plugin
+
+1. Create the plugin directory structure (see [[Plugin-Structure#creating-a-new-plugin]])
+2. Write your skills (see [[Skill-Format#required-frontmatter]])
+3. Register the plugin in `.claude-plugin/marketplace.json` (see [[Marketplace#plugin-entry-fields]])
+4. Run `pnpm validate-skills` to verify all frontmatter
+5. Commit and push
 
 ## Deploy / Release
 
@@ -42,3 +89,13 @@ pnpm validate-skills    # Validate SKILL.md frontmatter
 - Commits MUST use conventional format (see [Conventional Commits](https://www.conventionalcommits.org/))
 - Tests MUST maintain 100% coverage
 - Plugins are static markdown directories, NOT pnpm workspaces
+
+## Debugging
+
+| Problem | Fix |
+|---------|-----|
+| `pnpm test` fails | Check test output for specific failure; run single test with `pnpm vitest run <file>` |
+| `pnpm typecheck` errors | Fix TypeScript errors in `packages/cli/src/` |
+| `pnpm validate-skills` fails | Check SKILL.md frontmatter — `name` MUST be kebab-case, `description` MUST exist |
+| `pnpm build` fails | Check `tsup` config in `packages/cli/` |
+| `gh auth` issues | Run `gh auth login` then `gh auth setup-git` |

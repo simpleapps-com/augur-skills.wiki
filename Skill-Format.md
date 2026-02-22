@@ -18,22 +18,22 @@ description: Brief description of what the skill does and when to use it
 
 ## Optional Frontmatter
 
-| Field | Purpose |
-|-------|---------|
-| `argument-hint` | Hint shown during autocomplete for expected arguments |
-| `disable-model-invocation` | `true` to prevent Claude from auto-loading this skill |
-| `user-invocable` | `false` to hide from the `/` menu |
-| `allowed-tools` | Tools Claude MAY use without permission when skill is active |
-| `model` | Model to use when this skill is active |
-| `context` | `fork` to run in a forked subagent context |
-| `agent` | Subagent type to use when `context: fork` is set |
-| `hooks` | Hooks scoped to this skill's lifecycle |
+| Field | Purpose | When to Use |
+|-------|---------|-------------|
+| `argument-hint` | Hint shown during autocomplete for expected arguments | Skills that take input (e.g., a PR number) |
+| `disable-model-invocation` | `true` to prevent Claude from auto-loading this skill | Skills that SHOULD only run when explicitly invoked via `/skill-name` |
+| `user-invocable` | `false` to hide from the `/` menu | Reference skills loaded by other skills, not meant for direct user invocation |
+| `allowed-tools` | Tools Claude MAY use without permission when skill is active | Skills that need Bash, Read, etc. without prompting each time |
+| `model` | Model to use when this skill is active | Skills optimized for a specific model (e.g., haiku for fast tasks) |
+| `context` | `fork` to run in a forked subagent context | Skills that do isolated work and shouldn't pollute the main conversation |
+| `agent` | Subagent type to use when `context: fork` is set | Paired with `context: fork` to specify the agent type |
+| `hooks` | Hooks scoped to this skill's lifecycle | Skills that need pre/post processing (e.g., validation before commit) |
 
 ## Content
 
 Everything after the frontmatter is the skill's instructions in markdown. This is what Claude reads when the skill is activated.
 
-The main SKILL.md SHOULD stay under 5K tokens. Move detailed reference content into separate `.md` files in the same directory — they load only when actively needed.
+The main SKILL.md SHOULD stay under 5K tokens (~15KB). If a skill needs more context, move detailed reference content into separate `.md` files in the same directory. These load only when the skill explicitly references them, keeping the initial context lean.
 
 ## Version Tracking
 

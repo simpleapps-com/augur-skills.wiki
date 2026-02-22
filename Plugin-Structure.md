@@ -2,6 +2,18 @@
 
 How to create a plugin. A plugin is a directory under `plugins/` that bundles related skills, commands, and agents.
 
+## Why This Structure?
+
+Each directory type serves a distinct purpose in how Claude Code loads and uses content:
+
+- **`skills/`** — Loaded when Claude detects a matching task. The description in SKILL.md frontmatter drives skill selection.
+- **`commands/`** — Exposed as `/slash-commands` in the Claude Code UI. Users invoke them explicitly.
+- **`agents/`** — Subagent definitions spawned via the Task tool for parallel or isolated work.
+- **`references/`** — Supporting content that skills load on demand. Keeps SKILL.md files lean while providing deep context when needed.
+- **`hooks/`** — Event handlers that run automatically on triggers (e.g., pre-commit, post-tool-call).
+
+Separating these concerns means Claude loads only what's relevant to the current task, keeping context windows efficient.
+
 ## Directory Layout
 
 Each plugin MUST have this structure:
@@ -33,7 +45,7 @@ plugins/<name>/
 {
   "name": "my-plugin",
   "description": "What this plugin provides",
-  "version": "0.0.11"
+  "version": "0.0.12"
 }
 ```
 
@@ -45,6 +57,14 @@ The `version` MUST match the `VERSION` file at the repo root. See [[Versioning#s
 - Skill directory name = skill identifier
 - Skills are namespaced as `plugin-name:skill-name`
 - All identifiers MUST use kebab-case
+
+## Creating a New Plugin
+
+1. Create `plugins/<name>/` directory
+2. Add `.claude-plugin/plugin.json` with name, description, version
+3. Add at least one skill: `skills/<skill-name>/SKILL.md` (see [[Skill-Format#example]])
+4. Register in `.claude-plugin/marketplace.json` (see [[Marketplace#plugin-entry-fields]])
+5. Run `pnpm validate-skills` to verify frontmatter
 
 ## Optional Directories
 
