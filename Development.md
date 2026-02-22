@@ -35,11 +35,13 @@ pnpm install
 The project layout SHOULD be:
 ```
 skills/
-├── repo/    # This repository
-└── wiki/    # GitHub wiki (cloned separately)
+├── repo/        # This repository
+├── wiki/        # GitHub wiki (cloned separately)
+├── wip/         # Work-in-progress files for active tasks (not in git)
+└── protected/   # Secrets for dev testing (not in git)
 ```
 
-Wiki pages reference repo files and vice versa via relative paths (`../../wiki/`).
+Wiki pages reference repo files and vice versa via relative paths (`../../wiki/`). The `wip/` and `protected/` directories sit outside both git trees — they can never be accidentally committed.
 
 ## Commands
 
