@@ -51,6 +51,12 @@ plugins/<name>/
 
 The `version` MUST match the `VERSION` file at the repo root. See [[Versioning#source-of-truth]].
 
+### Optional Fields
+
+| Field | Type | Purpose |
+|-------|------|---------|
+| `author` | object | `name` and `email` of the plugin author |
+
 ## Naming Conventions
 
 - Plugin directory name = plugin identifier
