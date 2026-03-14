@@ -38,10 +38,11 @@ skills/
 ├── repo/        # This repository
 ├── wiki/        # GitHub wiki (cloned separately)
 ├── wip/         # Work-in-progress files for active tasks (not in git)
-└── protected/   # Secrets for dev testing (not in git)
+├── tmp/         # Temporary files, scratch space (not in git)
+└── .simpleapps/ # Credentials (not in git)
 ```
 
-Wiki pages reference repo files and vice versa via relative paths (`../../wiki/`). The `wip/` and `protected/` directories sit outside both git trees — they can never be accidentally committed.
+Wiki pages reference repo files and vice versa via relative paths (`../../wiki/`). The `wip/`, `tmp/`, and `.simpleapps/` directories sit outside both git trees — they can never be accidentally committed.
 
 ## Commands
 
@@ -85,6 +86,25 @@ For version bumps and releases, see [[Versioning#version-bump-procedure]].
 2. `pnpm validate-skills` MUST pass
 3. Run `gh auth setup-git` before pushing (handles expired HTTPS credentials)
 4. Push with `git push origin main && git push origin vX.Y.Z`
+
+## Workflow Commands
+
+The simpleapps plugin provides a command-driven workflow for tackling tasks. Each command feeds structured context to the next:
+
+| Command | Purpose |
+|---------|---------|
+| `/triage` | Show open PRs and unlinked issues — pick what to work on |
+| `/wip` | Scaffold a WIP file from a Basecamp URL or GitHub issue |
+| `/research` | Deep web research on best practices — use anytime |
+| `/investigate` | Explore the codebase and update the WIP with findings |
+| `/discuss` | Conversational alignment — understand the work before acting |
+| `/implement` | Execute the plan autonomously from WIP or session context |
+| `/quality` | Discover and run all code quality checks, fix everything |
+| `/curate-wiki` | Improve the wiki using session learnings and codebase verification |
+
+Typical flow: `/triage` → `/wip` → `/investigate` → `/discuss` → `/implement` → `/quality` → `/curate-wiki`
+
+Commands like `/research` and `/discuss` can be used at any stage. `/quality` and `/curate-wiki` can run independently.
 
 ## Conventions
 

@@ -9,6 +9,9 @@
 - [[Skill-Format]]
 - [[Marketplace]]
 
+**Workflow**
+- [[Development#workflow-commands]]
+
 **Development**
 - [[Development]]
 - [[Versioning]]

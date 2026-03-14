@@ -30,40 +30,28 @@ All versions MUST stay in sync:
 
 Set `VERSION` to the new version number.
 
-### Step 2: Find old version strings
+### Step 2: Update all versioned files
 
-```bash
-grep -rl '"version": "OLD_VERSION"' --include="*.json" .
-```
+Update `version` in ALL of these files to match `VERSION`:
+1. `.claude-plugin/marketplace.json` — top-level `version`
+2. `.claude-plugin/marketplace.json` — each plugin entry `version`
+3. `plugins/<name>/.claude-plugin/plugin.json` — `version`
+4. `packages/cli/package.json` — `version`
 
-Update `version` in ALL matched files.
-
-### Step 3: Verify no old versions remain
-
-```bash
-grep -rl '"version": "OLD_VERSION"' --include="*.json" .
-```
-
-MUST return no results. If any files still contain the old version, go back to Step 2.
-
-### Step 4: Check working tree
-
-Run `git status`. Ask about any unstaged/untracked files beyond the version-bumped files.
-
-### Step 5: Stage and commit
+### Step 3: Stage and commit
 
 ```bash
 git add VERSION .claude-plugin/marketplace.json plugins/*/.claude-plugin/plugin.json packages/cli/package.json
 git commit -m "chore: bump version to X.Y.Z"
 ```
 
-### Step 6: Tag
+### Step 4: Tag
 
 ```bash
 git tag vX.Y.Z
 ```
 
-### Step 7: Push commit and tag
+### Step 5: Push commit and tag
 
 ```bash
 gh auth setup-git
