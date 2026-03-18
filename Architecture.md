@@ -22,7 +22,8 @@ augur-skills/
 │       │   └── plugin.json
 │       ├── skills/
 │       ├── commands/
-│       └── agents/
+│       ├── agents/
+│       └── bin/
 └── VERSION                  # Canonical version (all other version fields MUST match)
 ```
 
@@ -63,4 +64,4 @@ Install scopes:
 - Skills MUST live in `plugins/<name>/skills/<skill-name>/SKILL.md`
 - Commits MUST use conventional format (see [Conventional Commits](https://www.conventionalcommits.org/))
 - Tests MUST maintain 100% coverage
-- Version MUST be managed via `VERSION` file (see [[Versioning#source-of-truth]])
+- Version MUST use CalVer (YYYY.MM.seq) and be managed via `VERSION` file (see [[Versioning#versioning-scheme-calver]])

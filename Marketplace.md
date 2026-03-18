@@ -21,7 +21,7 @@ The marketplace JSON is the index that tells Claude Code (and the CLI) what plug
       "name": "simpleapps",
       "description": "SimpleApps plugin bundle",
       "source": "./plugins/simpleapps",
-      "version": "X.Y.Z"
+      "version": "YYYY.MM.seq"
     }
   ]
 }
@@ -43,7 +43,7 @@ The marketplace JSON is the index that tells Claude Code (and the CLI) what plug
 | `name` | MUST | Plugin identifier (MUST match directory name under `plugins/`) |
 | `description` | MUST | Brief description |
 | `source` | MUST | Relative path (e.g., `./plugins/<name>`) |
-| `version` | MUST | SemVer version, MUST match `VERSION` file |
+| `version` | MUST | CalVer version (YYYY.MM.seq), MUST match `VERSION` file |
 
 ## Adding a Plugin to the Marketplace
 
@@ -51,7 +51,7 @@ The marketplace JSON is the index that tells Claude Code (and the CLI) what plug
 2. Add a new entry to the `plugins` array in `marketplace.json`
 3. Set `source` to the relative path of the plugin directory
 4. Set `version` to match the current `VERSION` file
-5. Run `pnpm validate-skills` to verify
+5. Run `pnpm typecheck && pnpm test` to verify
 
 ## Version Sync
 

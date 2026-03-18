@@ -29,6 +29,7 @@ plugins/<name>/
 ├── agents/                   # Optional: subagent definitions
 ├── hooks/                    # Optional: event handlers
 ├── references/               # Optional: reference materials for skills
+├── bin/                      # Optional: shell scripts added to PATH
 ├── scripts/                  # Optional: automation scripts
 └── README.md                 # Optional
 ```
@@ -45,7 +46,7 @@ plugins/<name>/
 {
   "name": "my-plugin",
   "description": "What this plugin provides",
-  "version": "X.Y.Z"
+  "version": "YYYY.MM.seq"
 }
 ```
 
@@ -70,7 +71,7 @@ The `version` MUST match the `VERSION` file at the repo root. See [[Versioning#s
 2. Add `.claude-plugin/plugin.json` with name, description, version
 3. Add at least one skill: `skills/<skill-name>/SKILL.md` (see [[Skill-Format#example]])
 4. Register in `.claude-plugin/marketplace.json` (see [[Marketplace#plugin-entry-fields]])
-5. Run `pnpm validate-skills` to verify frontmatter
+5. Run `pnpm typecheck && pnpm test` to verify
 
 ## Optional Directories
 
@@ -80,4 +81,5 @@ The `version` MUST match the `VERSION` file at the repo root. See [[Versioning#s
 | `agents/` | Subagent definition files |
 | `hooks/` | Event handlers scoped to plugin lifecycle |
 | `references/` | Reference materials consumed by skills at runtime |
+| `bin/` | Shell scripts added to user's PATH via `project-defaults` setup |
 | `scripts/` | Automation scripts |

@@ -22,19 +22,34 @@ How to build, test, and contribute to augur-skills. Read this before making chan
 
 ## Local Setup
 
+All projects live under `~/projects/` in two groups:
+
+```
+~/projects/
+├── simpleapps/          # Internal repos (augur-*, shared infra)
+│   ├── augur-skills/
+│   ├── augur-packages/
+│   └── augur/
+└── clients/             # Client site repos
+    ├── ampro-online/
+    └── directsupplyinc/
+```
+
 ```bash
-# Clone repo and wiki side by side
+# Set up augur-skills
+mkdir -p ~/projects/simpleapps/augur-skills && cd $_
 git clone https://github.com/simpleapps-com/augur-skills.git repo
 git clone https://github.com/simpleapps-com/augur-skills.wiki.git wiki
+mkdir -p wip tmp .simpleapps .claude
 
 # Install dependencies
 cd repo
 pnpm install
 ```
 
-The project layout SHOULD be:
+Each project SHOULD follow this layout:
 ```
-skills/
+{project}/
 ├── repo/        # This repository
 ├── wiki/        # GitHub wiki (cloned separately)
 ├── wip/         # Work-in-progress files for active tasks (not in git)
@@ -44,6 +59,8 @@ skills/
 
 Wiki pages reference repo files and vice versa via relative paths (`../../wiki/`). The `wip/`, `tmp/`, and `.simpleapps/` directories sit outside both git trees — they can never be accidentally committed.
 
+Run `/project-init` from any project root to verify and fix the layout automatically.
+
 ## Commands
 
 ```bash
@@ -52,7 +69,6 @@ pnpm build              # Build CLI
 pnpm test               # Run tests
 pnpm test:coverage      # Run tests with coverage
 pnpm typecheck          # TypeScript check
-pnpm validate-skills    # Validate SKILL.md frontmatter
 ```
 
 ## Day-to-Day Workflow
@@ -60,8 +76,7 @@ pnpm validate-skills    # Validate SKILL.md frontmatter
 1. Create a branch or work on `main` (small team, direct push is fine)
 2. Make changes — edit skills (markdown) or CLI (TypeScript)
 3. Run `pnpm typecheck && pnpm test` before committing
-4. Run `pnpm validate-skills` if you changed any SKILL.md files
-5. Commit using conventional format (see [[#conventions]])
+4. Commit using conventional format (see [[#conventions]])
 6. Push to `main`
 
 For version bumps and releases, see [[Versioning#version-bump-procedure]].
@@ -71,8 +86,7 @@ For version bumps and releases, see [[Versioning#version-bump-procedure]].
 1. Create the plugin directory structure (see [[Plugin-Structure#creating-a-new-plugin]])
 2. Write your skills (see [[Skill-Format#required-frontmatter]])
 3. Register the plugin in `.claude-plugin/marketplace.json` (see [[Marketplace#plugin-entry-fields]])
-4. Run `pnpm validate-skills` to verify all frontmatter
-5. Commit and push
+4. Commit and push
 
 ## Deploy / Release
 
@@ -83,9 +97,8 @@ For version bumps and releases, see [[Versioning#version-bump-procedure]].
 ### Pre-push Checklist
 
 1. `pnpm typecheck && pnpm test` MUST pass
-2. `pnpm validate-skills` MUST pass
-3. Run `gh auth setup-git` before pushing (handles expired HTTPS credentials)
-4. Push with `git push origin main && git push origin vX.Y.Z`
+2. Run `gh auth setup-git` before pushing (handles expired HTTPS credentials)
+3. Push with `git push origin main && git push origin vYYYY.MM.seq`
 
 ## Workflow Commands
 
@@ -93,6 +106,8 @@ The simpleapps plugin provides a command-driven workflow for tackling tasks. Eac
 
 | Command | Purpose |
 |---------|---------|
+| `/guide` | Learn how we work — run this first if new to the project |
+| `/project-init` | Verify and fix the project directory layout |
 | `/triage` | Show open PRs and unlinked issues — pick what to work on |
 | `/wip` | Scaffold a WIP file from a Basecamp URL or GitHub issue |
 | `/research` | Deep web research on best practices — use anytime |
@@ -101,10 +116,12 @@ The simpleapps plugin provides a command-driven workflow for tackling tasks. Eac
 | `/implement` | Execute the plan autonomously from WIP or session context |
 | `/quality` | Discover and run all code quality checks, fix everything |
 | `/curate-wiki` | Improve the wiki using session learnings and codebase verification |
+| `/wiki-audit` | Check wiki health — token budget, cross-links, orphan pages |
+| `/audit-augur-packages` | Audit site for custom code that duplicates augur packages |
 
 Typical flow: `/triage` → `/wip` → `/investigate` → `/discuss` → `/implement` → `/quality` → `/curate-wiki`
 
-Commands like `/research` and `/discuss` can be used at any stage. `/quality` and `/curate-wiki` can run independently.
+Commands like `/research` and `/discuss` can be used at any stage. `/quality`, `/curate-wiki`, and `/wiki-audit` can run independently.
 
 ## Conventions
 
@@ -118,6 +135,6 @@ Commands like `/research` and `/discuss` can be used at any stage. `/quality` an
 |---------|-----|
 | `pnpm test` fails | Check test output for specific failure; run single test with `pnpm vitest run <file>` |
 | `pnpm typecheck` errors | Fix TypeScript errors in `packages/cli/src/` |
-| `pnpm validate-skills` fails | Check SKILL.md frontmatter — `name` MUST be kebab-case, `description` MUST exist |
+| SKILL.md frontmatter invalid | `name` MUST be kebab-case, `description` MUST exist |
 | `pnpm build` fails | Check `tsup` config in `packages/cli/` |
 | `gh auth` issues | Run `gh auth login` then `gh auth setup-git` |
