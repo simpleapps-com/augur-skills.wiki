@@ -35,7 +35,7 @@ The repo root is the marketplace. `.claude-plugin/marketplace.json` registers al
 
 ### 2. Plugins
 
-Each plugin is a directory under `plugins/`. Plugins bundle related skills, commands, and agents. They are **static markdown** — not pnpm workspaces or compiled code.
+Each plugin is a directory under `plugins/`. Plugins bundle related skills, commands, agents, and MCP servers. They are primarily **static markdown** — not pnpm workspaces. The exception is MCP servers (e.g., `mcp/basecamp.py`), which are runtime code.
 
 Skills are namespaced as `plugin-name:skill-name`. This prevents collisions when multiple plugins define skills with similar names.
 

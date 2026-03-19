@@ -18,12 +18,14 @@ description: Brief description of what the skill does and when to use it
 
 ## Optional Frontmatter
 
+These are Claude Code platform features available to any skill. Fields marked with * are actively used in this repo's skills.
+
 | Field | Purpose | When to Use |
 |-------|---------|-------------|
 | `argument-hint` | Hint shown during autocomplete for expected arguments | Skills that take input (e.g., a PR number) |
 | `disable-model-invocation` | `true` to prevent Claude from auto-loading this skill | Skills that SHOULD only run when explicitly invoked via `/skill-name` |
 | `user-invocable` | `false` to hide from the `/` menu | Reference skills loaded by other skills, not meant for direct user invocation |
-| `allowed-tools` | Tools Claude MAY use without permission when skill is active | Skills that need Bash, Read, etc. without prompting each time |
+| `allowed-tools` * | Tools Claude MAY use without permission when skill is active | Skills that need Bash, Read, etc. without prompting each time |
 | `model` | Model to use when this skill is active | Skills optimized for a specific model (e.g., haiku for fast tasks) |
 | `context` | `fork` to run in a forked subagent context | Skills that do isolated work and shouldn't pollute the main conversation |
 | `agent` | Subagent type to use when `context: fork` is set | Paired with `context: fork` to specify the agent type |

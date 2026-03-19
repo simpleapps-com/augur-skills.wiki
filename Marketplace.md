@@ -11,6 +11,7 @@ The marketplace JSON is the index that tells Claude Code (and the CLI) what plug
 ```json
 {
   "name": "augur-skills",
+  "version": "YYYY.MM.seq",
   "description": "Curated skills marketplace for Claude Code",
   "owner": {
     "name": "SimpleApps",
@@ -32,6 +33,7 @@ The marketplace JSON is the index that tells Claude Code (and the CLI) what plug
 | Field | Requirement | Description |
 |-------|-------------|-------------|
 | `name` | MUST | Marketplace identifier |
+| `version` | MUST | CalVer version (YYYY.MM.seq), MUST match `VERSION` file |
 | `description` | MUST | Human-readable description |
 | `owner` | MUST | Object with `name` and `email` |
 | `plugins` | MUST | Array of plugin entries |

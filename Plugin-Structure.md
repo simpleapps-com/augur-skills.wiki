@@ -29,8 +29,8 @@ plugins/<name>/
 ├── agents/                   # Optional: subagent definitions
 ├── hooks/                    # Optional: event handlers
 ├── references/               # Optional: reference materials for skills
+├── mcp/                      # Optional: MCP server implementations
 ├── bin/                      # Optional: shell scripts added to PATH
-├── scripts/                  # Optional: automation scripts
 └── README.md                 # Optional
 ```
 
@@ -78,8 +78,8 @@ The `version` MUST match the `VERSION` file at the repo root. See [[Versioning#s
 | Directory | Purpose |
 |-----------|---------|
 | `commands/` | Markdown slash command files (e.g., `commit-message.md`) |
-| `agents/` | Subagent definition files |
+| `agents/` | Subagent definition files (placeholder — not yet used) |
 | `hooks/` | Event handlers scoped to plugin lifecycle |
 | `references/` | Reference materials consumed by skills at runtime |
+| `mcp/` | MCP server implementations (e.g., `basecamp.py`) |
 | `bin/` | Shell scripts added to user's PATH via `project-defaults` setup |
-| `scripts/` | Automation scripts |
