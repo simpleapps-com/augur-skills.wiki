@@ -17,12 +17,13 @@ augur-skills/
 ├── packages/
 │   └── cli/                 # npm package (augur-skills)
 ├── plugins/
-│   └── <name>/              # Plugin directories (static markdown, NOT pnpm workspaces)
+│   └── <name>/              # Plugin directories (see Plugin-Structure for full layout)
 │       ├── .claude-plugin/
 │       │   └── plugin.json
 │       ├── skills/
 │       ├── commands/
 │       ├── agents/
+│       ├── mcp/
 │       └── bin/
 └── VERSION                  # Canonical version (all other version fields MUST match)
 ```

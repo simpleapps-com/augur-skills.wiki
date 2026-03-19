@@ -9,8 +9,8 @@ Each directory type serves a distinct purpose in how Claude Code loads and uses 
 - **`skills/`** — Loaded when Claude detects a matching task. The description in SKILL.md frontmatter drives skill selection.
 - **`commands/`** — Exposed as `/slash-commands` in the Claude Code UI. Users invoke them explicitly.
 - **`agents/`** — Subagent definitions spawned via the Task tool for parallel or isolated work.
-- **`references/`** — Supporting content that skills load on demand. Keeps SKILL.md files lean while providing deep context when needed.
-- **`hooks/`** — Event handlers that run automatically on triggers (e.g., pre-commit, post-tool-call).
+- **`references/`** — Supporting content that skills load on demand. Keeps SKILL.md files lean while providing deep context when needed. *(Documented for future use — not yet active in any plugin.)*
+- **`hooks/`** — Event handlers that run automatically on triggers (e.g., pre-commit, post-tool-call). *(Documented for future use — not yet active in any plugin.)*
 
 Separating these concerns means Claude loads only what's relevant to the current task, keeping context windows efficient.
 
@@ -79,7 +79,7 @@ The `version` MUST match the `VERSION` file at the repo root. See [[Versioning#s
 |-----------|---------|
 | `commands/` | Markdown slash command files (e.g., `commit-message.md`) |
 | `agents/` | Subagent definition files (placeholder — not yet used) |
-| `hooks/` | Event handlers scoped to plugin lifecycle |
-| `references/` | Reference materials consumed by skills at runtime |
+| `hooks/` | Event handlers scoped to plugin lifecycle *(not yet active)* |
+| `references/` | Reference materials consumed by skills at runtime *(not yet active)* |
 | `mcp/` | MCP server implementations (e.g., `basecamp.py`) |
 | `bin/` | Shell scripts added to user's PATH via `project-defaults` setup |

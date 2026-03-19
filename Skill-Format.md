@@ -58,6 +58,14 @@ Review the staged changes for:
 - Missing test coverage
 ```
 
+## Reference Skills
+
+A reference skill is a non-user-invocable skill that other skills and commands load for shared guardrails or conventions. Set `user-invocable: false` to hide it from the `/` menu — it only activates when another skill calls `Skill("name")`.
+
+Example: `git-safety` is a reference skill that enforces "MUST NOT commit without user approval." Commands like `/curate-wiki` and `/implement` load it via `Skill("git-safety")`, ensuring the rule is consistent across all workflows without duplicating it in every command.
+
+Use reference skills when a behavioral rule MUST apply across multiple skills or commands. One source of truth, loaded on demand.
+
 ## File Location
 
 Skills MUST live at: `plugins/<plugin-name>/skills/<skill-name>/SKILL.md`

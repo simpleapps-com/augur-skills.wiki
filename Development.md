@@ -115,6 +115,8 @@ The simpleapps plugin provides a command-driven workflow for tackling tasks. Eac
 | `/discuss` | Conversational alignment — understand the work before acting |
 | `/implement` | Execute the plan autonomously from WIP or session context |
 | `/quality` | Discover and run all code quality checks, fix everything |
+| `/commit-message` | Generate a conventional commit message from staged changes |
+| `/wiki` | Load the project wiki into context for reference |
 | `/curate-wiki` | Improve the wiki using session learnings and codebase verification |
 | `/wiki-audit` | Check wiki health — token budget, cross-links, orphan pages |
 | `/audit-augur-packages` | Audit site for custom code that duplicates augur packages |
