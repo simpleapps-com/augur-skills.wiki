@@ -1,6 +1,6 @@
 # augur-skills
 
-Curated skills marketplace for [Claude Code](https://docs.anthropic.com/en/docs/claude-code).
+Curated skills marketplace for [Claude Code](https://code.claude.com).
 
 **Repo:** [simpleapps-com/augur-skills](https://github.com/simpleapps-com/augur-skills)
 

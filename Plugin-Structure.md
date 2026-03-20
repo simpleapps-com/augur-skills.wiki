@@ -6,8 +6,8 @@ How to create a plugin. A plugin is a directory under `plugins/` that bundles re
 
 Each directory type serves a distinct purpose in how Claude Code loads and uses content:
 
-- **`skills/`** — Loaded when Claude detects a matching task. The description in SKILL.md frontmatter drives skill selection.
-- **`commands/`** — Exposed as `/slash-commands` in the Claude Code UI. Users invoke them explicitly.
+- **`skills/`** — Loaded when Claude detects a matching task. The description in SKILL.md frontmatter drives skill selection. Skills also create `/slash-commands` — the platform now treats skills and commands equivalently.
+- **`commands/`** — Also creates `/slash-commands`. Functionally identical to skills — both paths work. Skills are the recommended path for new work; existing commands keep working.
 - **`agents/`** — Subagent definitions spawned via the Task tool for parallel or isolated work.
 - **`references/`** — Supporting content that skills load on demand. Keeps SKILL.md files lean while providing deep context when needed. *(Documented for future use — not yet active in any plugin.)*
 - **`hooks/`** — Event handlers that run automatically on triggers (e.g., pre-commit, post-tool-call). *(Documented for future use — not yet active in any plugin.)*

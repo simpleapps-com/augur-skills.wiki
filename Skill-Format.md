@@ -29,13 +29,22 @@ These are Claude Code platform features available to any skill. Fields marked wi
 | `model` | Model to use when this skill is active | Skills optimized for a specific model (e.g., haiku for fast tasks) |
 | `context` | `fork` to run in a forked subagent context | Skills that do isolated work and shouldn't pollute the main conversation |
 | `agent` | Subagent type to use when `context: fork` is set | Paired with `context: fork` to specify the agent type |
+| `effort` | Effort level override: `low`, `medium`, `high`, `max` (Opus 4.6 only for `max`) | Skills where reasoning depth matters (e.g., `high` for research, `low` for triage) |
 | `hooks` | Hooks scoped to this skill's lifecycle | Skills that need pre/post processing (e.g., validation before commit) |
+
+**Note:** `allowed-tools` is an allowlist only — there is no `disallowed-tools` for skills. To deny tools, use `permissions.deny` in `settings.json`. Agents (`.claude/agents/*.md`) do support `disallowedTools`.
 
 ## Content
 
 Everything after the frontmatter is the skill's instructions in markdown. This is what Claude reads when the skill is activated.
 
 The main SKILL.md SHOULD stay under 5K tokens (~15KB). If a skill needs more context, move detailed reference content into separate `.md` files in the same directory. These load only when the skill explicitly references them, keeping the initial context lean.
+
+### Special syntax
+
+- **`${CLAUDE_SKILL_DIR}`** — resolves to the skill's directory at runtime. Use it to reference sibling files without hardcoding paths.
+- **`` !`command` ``** — dynamic context injection. Runs a shell command before the skill content is sent to Claude; the output replaces the placeholder.
+- **`ultrathink`** — include this word anywhere in skill content to enable extended thinking.
 
 ## Version Tracking
 
