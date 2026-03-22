@@ -23,6 +23,7 @@ augur-skills/
 │       ├── skills/
 │       ├── commands/
 │       ├── agents/
+│       ├── rules/
 │       ├── mcp/
 │       └── bin/
 └── VERSION                  # Canonical version (all other version fields MUST match)
@@ -59,6 +60,10 @@ Install scopes:
 |-------|--------|----------|
 | `--scope user` (default) | `~/.claude/skills/` | Available across all projects |
 | `--scope project` | `.claude/skills/` | Scoped to current project, committable |
+
+## Context Efficiency
+
+Always-loaded content (CLAUDE.md, rules without `paths`) is paid on every prompt. Write it as **pointers, not content** — short guardrails that invoke skills for detail. Task-specific instructions belong in skills (on-demand), not rules (always-on). See the `context-efficiency` reference skill for platform limits and the evergreen content principle.
 
 ## Conventions
 

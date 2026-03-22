@@ -75,6 +75,20 @@ Example: `git-safety` is a reference skill that enforces "MUST NOT commit withou
 
 Use reference skills when a behavioral rule MUST apply across multiple skills or commands. One source of truth, loaded on demand. See [[Plugin-Structure#optional-directories]] for where skills live in the plugin layout.
 
+### Rules + Skills: Two-Layer Pattern
+
+For critical guardrails, use both layers: a **rule** (always loaded) that triggers a **skill** (full context on demand). The rule in `rules/` is a lightweight pointer — always in context, enforces the baseline. The skill in `skills/` provides detailed behavioral guidance when invoked.
+
+Current rule+skill pairs:
+
+| Rule | Skill it invokes | What it enforces |
+|------|-----------------|-----------------|
+| `git-safety` | `git-safety` | No commits, pushes, or PRs without user approval |
+| `bash-simplicity` | `bash-simplicity` | One command per call, use dedicated tools, avoid denied commands |
+| `wiki-over-memory` | `wiki` | Shared knowledge goes to wiki, not memory |
+
+See [[Plugin-Structure#why-this-structure]] for where rules fit in the plugin layout.
+
 ## File Location
 
 Skills MUST live at: `plugins/<plugin-name>/skills/<skill-name>/SKILL.md` (see [[Plugin-Structure#directory-layout]]).

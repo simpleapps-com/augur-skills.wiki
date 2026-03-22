@@ -11,6 +11,7 @@ Each directory type serves a distinct purpose in how Claude Code loads and uses 
 - **`agents/`** — Subagent definitions spawned via the Task tool for parallel or isolated work.
 - **`references/`** — Supporting content that skills load on demand. Keeps SKILL.md files lean while providing deep context when needed. *(Documented for future use — not yet active in any plugin.)*
 - **`hooks/`** — Event handlers that run automatically on triggers (e.g., pre-commit, post-tool-call). *(Documented for future use — not yet active in any plugin.)*
+- **`rules/`** — Rule templates synced into project `repo/.claude/rules/` by `/project-init`. Rules are always loaded into context — they enforce baseline guardrails without depending on a skill being invoked. Each rule is a lightweight trigger that invokes a full skill. Current rules: `git-safety` (no commits without approval), `bash-simplicity` (one command per call, use dedicated tools), `wiki-over-memory` (shared knowledge goes to wiki, not memory).
 
 Separating these concerns means Claude loads only what's relevant to the current task, keeping context windows efficient.
 
@@ -82,6 +83,6 @@ The `version` MUST match the `VERSION` file at the repo root. See [[Versioning#s
 | `agents/` | Subagent definition files (placeholder — not yet used) |
 | `hooks/` | Event handlers scoped to plugin lifecycle *(not yet active)* |
 | `references/` | Reference materials consumed by skills at runtime *(not yet active)* |
-| `rules/` | Rule templates copied into project `repo/.claude/rules/` by `/project-init`. Always loaded — enforces baseline guardrails without skill invocation. |
+| `rules/` | Rule templates synced into projects by `/project-init` (see [[Skill-Format#rules--skills-two-layer-pattern]]). Always loaded — enforces baseline guardrails. |
 | `mcp/` | MCP server implementations (e.g., `basecamp.py`) |
 | `bin/` | Shell scripts added to user's PATH via `project-defaults` setup |

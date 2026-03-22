@@ -23,7 +23,7 @@ Curated skills marketplace for [Claude Code](https://code.claude.com).
 **augur-skills** is both a Claude Code plugin marketplace and an npm package for distributing skills to less technical users.
 
 - **Marketplace** = this repo. One marketplace, many plugins.
-- **Plugin** = a bundle of related skills (+ optional agents, commands, hooks).
+- **Plugin** = a bundle of related skills (+ optional agents, commands, hooks, rules).
 - **Skill** = an individual `SKILL.md`. Namespaced as `plugin:skill`.
 
 ```

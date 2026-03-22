@@ -59,7 +59,7 @@ Each project SHOULD follow this layout:
 
 Wiki pages reference repo files and vice versa via relative paths (`../../wiki/`). The `wip/`, `tmp/`, and `.simpleapps/` directories sit outside both git trees — they can never be accidentally committed.
 
-Run `/project-init` from any project root to verify and fix the layout automatically.
+Run `/project-init` from any project root to verify and fix the layout automatically. This also syncs plugin rules into `repo/.claude/rules/` — baseline guardrails that are always loaded (see [[Skill-Format#rules--skills-two-layer-pattern]]).
 
 ## Commands
 
@@ -107,7 +107,7 @@ The simpleapps plugin provides a command-driven workflow for tackling tasks. Eac
 | Command | Purpose |
 |---------|---------|
 | `/guide` | Learn how we work — run this first if new to the project |
-| `/project-init` | Verify and fix the project directory layout |
+| `/project-init` | Verify project layout, sync plugin rules, configure permissions |
 | `/triage` | Show open PRs and unlinked issues — pick what to work on |
 | `/wip` | Scaffold a WIP file from a Basecamp URL or GitHub issue |
 | `/research` | Deep web research on best practices — use anytime |
@@ -117,7 +117,7 @@ The simpleapps plugin provides a command-driven workflow for tackling tasks. Eac
 | `/quality` | Discover and run all code quality checks, fix everything |
 | `/commit-message` | Generate a conventional commit message from staged changes |
 | `/wiki` | Load the project wiki into context for reference |
-| `/curate-wiki` | Improve the wiki using session learnings and codebase verification |
+| `/curate-wiki` | Improve wiki, audit CLAUDE.md and rules for context efficiency |
 | `/wiki-audit` | Check wiki health — token budget, cross-links, orphan pages |
 | `/audit-augur-packages` | Audit site for custom code that duplicates augur packages |
 
