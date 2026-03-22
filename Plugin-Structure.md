@@ -29,6 +29,7 @@ plugins/<name>/
 ├── agents/                   # Optional: subagent definitions
 ├── hooks/                    # Optional: event handlers
 ├── references/               # Optional: reference materials for skills
+├── rules/                    # Optional: rule templates synced to projects
 ├── mcp/                      # Optional: MCP server implementations
 ├── bin/                      # Optional: shell scripts added to PATH
 └── README.md                 # Optional
@@ -81,5 +82,6 @@ The `version` MUST match the `VERSION` file at the repo root. See [[Versioning#s
 | `agents/` | Subagent definition files (placeholder — not yet used) |
 | `hooks/` | Event handlers scoped to plugin lifecycle *(not yet active)* |
 | `references/` | Reference materials consumed by skills at runtime *(not yet active)* |
+| `rules/` | Rule templates copied into project `repo/.claude/rules/` by `/project-init`. Always loaded — enforces baseline guardrails without skill invocation. |
 | `mcp/` | MCP server implementations (e.g., `basecamp.py`) |
 | `bin/` | Shell scripts added to user's PATH via `project-defaults` setup |

@@ -53,7 +53,7 @@ The marketplace JSON is the index that tells Claude Code (and the CLI) what plug
 2. Add a new entry to the `plugins` array in `marketplace.json`
 3. Set `source` to the relative path of the plugin directory
 4. Set `version` to match the current `VERSION` file
-5. Run `pnpm typecheck && pnpm test` to verify
+5. Verify with `pnpm typecheck && pnpm test` (see [[Development#commands]])
 
 ## Version Sync
 

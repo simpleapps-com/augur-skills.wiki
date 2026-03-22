@@ -26,13 +26,13 @@ The `VERSION` file at the repo root contains the canonical version. All other ve
 
 ## Versioned Files
 
-All versions MUST stay in sync:
+All versions MUST stay in sync (see [[Marketplace#version-sync]] for the marketplace side):
 
 1. `VERSION` — single line, e.g. `2026.03.1`
 2. `.claude-plugin/marketplace.json` — top-level `version` field
 3. `.claude-plugin/marketplace.json` — each plugin entry `version` field
 4. `packages/cli/package.json` — `version` field
-5. `plugins/<name>/.claude-plugin/plugin.json` — `version` field (all plugins)
+5. `plugins/<name>/.claude-plugin/plugin.json` — `version` field (see [[Plugin-Structure#pluginjson]])
 
 `src/index.ts` reads from `package.json` at runtime — no manual update needed.
 
@@ -54,29 +54,17 @@ Update `version` in ALL of these files to match `VERSION`:
 
 ### Step 3: Stage and commit
 
-```bash
-git add VERSION .claude-plugin/marketplace.json plugins/*/.claude-plugin/plugin.json packages/cli/package.json
-git commit -m "chore: bump version to YYYY.MM.seq"
-```
+Stage all 4 versioned files and commit with message `chore: bump version to YYYY.MM.seq`.
 
-### Step 4: Tag
+### Step 4: Tag and push
 
-```bash
-git tag vYYYY.MM.seq
-```
+Tag as `vYYYY.MM.seq`, then push both the commit and the tag. If push fails with 401/403, run `gh auth setup-git` first.
 
-### Step 5: Push commit and tag
-
-```bash
-gh auth setup-git
-git push origin main && git push origin vYYYY.MM.seq
-```
-
-**Note**: If `git push` fails with 401/403, run `gh auth setup-git` first.
+See [[Development#pre-push-checklist]] — typecheck and tests MUST pass before pushing.
 
 ## Release Workflow
 
-Pushing a `v*` tag triggers `.github/workflows/release.yml`:
+Pushing a `v*` tag triggers `.github/workflows/release.yml` (see [[Architecture#three-layers]] for how the CLI is built and published):
 1. Runs typecheck and tests
 2. Builds the CLI
 3. Publishes to npm

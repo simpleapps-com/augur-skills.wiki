@@ -73,10 +73,10 @@ A reference skill is a non-user-invocable skill that other skills and commands l
 
 Example: `git-safety` is a reference skill that enforces "MUST NOT commit without user approval." Commands like `/curate-wiki` and `/implement` load it via `Skill("git-safety")`, ensuring the rule is consistent across all workflows without duplicating it in every command.
 
-Use reference skills when a behavioral rule MUST apply across multiple skills or commands. One source of truth, loaded on demand.
+Use reference skills when a behavioral rule MUST apply across multiple skills or commands. One source of truth, loaded on demand. See [[Plugin-Structure#optional-directories]] for where skills live in the plugin layout.
 
 ## File Location
 
-Skills MUST live at: `plugins/<plugin-name>/skills/<skill-name>/SKILL.md`
+Skills MUST live at: `plugins/<plugin-name>/skills/<skill-name>/SKILL.md` (see [[Plugin-Structure#directory-layout]]).
 
-Additional reference files MAY be placed alongside SKILL.md in the same directory.
+Skills are namespaced as `plugin-name:skill-name` (see [[Architecture#conventions]]). Additional reference files MAY be placed alongside SKILL.md in the same directory.

@@ -48,6 +48,7 @@ npx augur-skills uninstall <plugin>
 
 ## Next Steps
 
+- [[Development#workflow-commands]] — Available slash commands for day-to-day work
 - [[Plugin-Structure#creating-a-new-plugin]] — Create your own plugin
 - [[Skill-Format#required-frontmatter]] — Write a SKILL.md
 - [[Architecture#three-layers]] — Understand how marketplace, plugins, and CLI relate
