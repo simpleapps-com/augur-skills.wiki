@@ -85,7 +85,8 @@ Current rule+skill pairs:
 |------|-----------------|-----------------|
 | `git-safety` | `git-safety` | No commits, pushes, or PRs without user approval |
 | `bash-simplicity` | `bash-simplicity` | One command per call, use dedicated tools, avoid denied commands |
-| `wiki-over-memory` | `wiki` | Shared knowledge goes to wiki, not memory |
+| `wiki-over-memory` | `wiki` | Shared knowledge goes to wiki/skills, not memory |
+| `work-habits` | `work-habits` | Scope, error overlays, use dedicated tools |
 
 See [[Plugin-Structure#why-this-structure]] for where rules fit in the plugin layout.
 

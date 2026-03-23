@@ -27,12 +27,11 @@ All projects live under `~/projects/` in two groups:
 ```
 ~/projects/
 ├── simpleapps/          # Internal repos (augur-*, shared infra)
-│   ├── augur-skills/
-│   ├── augur-packages/
-│   └── augur/
-└── clients/             # Client site repos
-    ├── ampro-online/
-    └── directsupplyinc/
+│   └── <repo-name>/
+├── clients/             # Client site repos
+│   └── <site-name>/
+└── workspaces/          # VSCode/Cursor workspace files
+    └── <project-name>.code-workspace
 ```
 
 ```bash
@@ -54,7 +53,7 @@ Each project SHOULD follow this layout:
 ├── wiki/        # GitHub wiki (cloned separately)
 ├── wip/         # Work-in-progress files for active tasks (not in git)
 ├── tmp/         # Temporary files, scratch space (not in git)
-└── .simpleapps/ # Credentials (not in git)
+└── .simpleapps/ # Config, credentials, site profile (not in git)
 ```
 
 Wiki pages reference repo files and vice versa via relative paths (`../../wiki/`). The `wip/`, `tmp/`, and `.simpleapps/` directories sit outside both git trees — they can never be accidentally committed.
