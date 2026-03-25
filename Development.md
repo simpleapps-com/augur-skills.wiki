@@ -91,7 +91,11 @@ For version bumps and releases, see [[Versioning#version-bump-procedure]].
 
 **MUST NOT deploy without explicit user approval.** The user MUST say "deploy" before committing, tagging, or pushing.
 
-"Deploy" means: bump version, commit, tag, push. Full procedure in [[Versioning#version-bump-procedure]].
+"Deploy" means: bump version, commit, tag, push. Full procedure in [[Versioning#version-bump-procedure]]. Use `/publish` to execute the procedure with a mandatory verification gate.
+
+### Deployment Page Convention **(platform pattern)**
+
+Every project wiki SHOULD have a `Deployment.md` page defining project-specific steps for `/submit`, `/deploy`, and `/publish`. Run `/curate-wiki` to generate it — it scans the codebase (CI workflows, package.json, deploy scripts) and asks the user about anything it cannot determine. See the `deployment` skill for the expected page format.
 
 ### Pre-push Checklist
 

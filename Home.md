@@ -14,7 +14,7 @@ Curated skills marketplace for [Claude Code](https://code.claude.com).
 | **Plugin author** | [[Plugin-Structure#directory-layout]] — Create your own plugin |
 | **Contributor** | [[Development#commands]] — Build, test, and release |
 | **AI agent** | [[Architecture#three-layers]] — Project structure and conventions |
-| **Working on a task** | [[Development#workflow-commands]] — Command-driven workflow from triage to wiki curation |
+| **Working on a task** | [[Development#workflow-commands]] — Command-driven workflow from triage to production release |
 
 ---
 

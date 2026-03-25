@@ -87,6 +87,7 @@ Current rule+skill pairs:
 | `bash-simplicity` | `bash-simplicity` | One command per call, use dedicated tools, avoid denied commands |
 | `wiki-over-memory` | `wiki` | Shared knowledge goes to wiki/skills, not memory |
 | `work-habits` | `work-habits` | Scope, error overlays, use dedicated tools |
+| `workflow` | `workflow` | Development lifecycle sequence, session knowledge capture |
 
 See [[Plugin-Structure#why-this-structure]] for where rules fit in the plugin layout.
 

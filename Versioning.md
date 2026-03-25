@@ -38,7 +38,7 @@ All versions MUST stay in sync (see [[Marketplace#version-sync]] for the marketp
 
 ## Version Bump Procedure
 
-**MUST NOT deploy (commit + tag + push) without explicit user approval.**
+**MUST NOT deploy (commit + tag + push) without explicit user approval.** Use `/publish` to execute this procedure with a mandatory verification gate — it shows the version transition, included changes, and test status before proceeding.
 
 ### Step 1: Edit VERSION
 
