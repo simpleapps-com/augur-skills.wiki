@@ -119,6 +119,7 @@ The simpleapps plugin provides a command-driven workflow for tackling tasks. Eac
 | `/implement` | Execute the plan autonomously from WIP or session context |
 | `/quality` | Discover and run all code quality checks, fix everything |
 | `/verify` | Run E2E checklist from wiki's Testing page using Chrome automation |
+| `/file-issue` | File an issue (local or cross-repo) and cross-link it to the current work |
 | `/commit-message` | Generate a conventional commit message from staged changes |
 | `/submit` | Commit and create a PR for review |
 | `/deploy` | Deploy to staging (merge PRs, trigger staging build) |

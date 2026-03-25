@@ -93,6 +93,6 @@ See [[Plugin-Structure#why-this-structure]] for where rules fit in the plugin la
 
 ## File Location
 
-Skills MUST live at: `plugins/<plugin-name>/skills/<skill-name>/SKILL.md` (see [[Plugin-Structure#directory-layout]]).
+Skills MUST live at: `plugins/<plugin-name>/skills/<skill-name>/SKILL.md` (see [[Plugin-Structure#directory-layout]]). Files in `commands/` are functionally identical — the platform treats skills and commands equivalently (see [[Plugin-Structure#why-this-structure]]).
 
 Skills are namespaced as `plugin-name:skill-name` (see [[Architecture#conventions]]). Additional reference files MAY be placed alongside SKILL.md in the same directory.
