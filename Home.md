@@ -44,4 +44,5 @@ augur-skills (marketplace)
 - [[Skill-Format#required-frontmatter]] — SKILL.md authoring spec
 - [[Marketplace#required-fields]] — marketplace.json configuration
 - [[Versioning#version-bump-procedure]] — Version management and release process
+- [[Deployment]] — How code gets from local to production (submit, deploy, publish)
 - [[Development#commands]] — Build commands and tech stack
