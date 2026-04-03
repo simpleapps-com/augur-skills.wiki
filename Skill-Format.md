@@ -38,7 +38,7 @@ These are Claude Code platform features available to any skill. Fields marked wi
 
 Everything after the frontmatter is the skill's instructions in markdown. This is what Claude reads when the skill is activated.
 
-The main SKILL.md SHOULD stay under 5K tokens (~15KB). If a skill needs more context, move detailed reference content into separate `.md` files in the same directory. These load only when the skill explicitly references them, keeping the initial context lean.
+The main SKILL.md MUST stay under 5K tokens (~15KB). If a skill needs more context, move detailed reference content into separate `.md` files in the same directory. These load only when the skill explicitly references them, keeping the initial context lean.
 
 ### Special syntax
 

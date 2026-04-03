@@ -11,7 +11,7 @@ Each directory type serves a distinct purpose in how Claude Code loads and uses 
 - **`agents/`** — Subagent definitions spawned via the Task tool for parallel or isolated work. *(Not yet active in any plugin.)*
 - **`references/`** — Supporting content that skills load on demand. Keeps SKILL.md files lean while providing deep context when needed. *(Documented for future use — not yet active in any plugin.)*
 - **`hooks/`** — Event handlers that run automatically on triggers (e.g., pre-commit, post-tool-call). *(Documented for future use — not yet active in any plugin.)*
-- **`rules/`** — Rule templates synced into project `repo/.claude/rules/` by `/project-init`. Rules are always loaded into context — they enforce baseline guardrails without depending on a skill being invoked. Each rule is a lightweight trigger that invokes a full skill. Current rules: `git-safety` (no commits without approval), `bash-simplicity` (one command per call, use dedicated tools), `wiki-over-memory` (shared knowledge goes to wiki/skills, not memory), `work-habits` (scope, error overlays, tools).
+- **`rules/`** — Rule templates synced into project `repo/.claude/rules/` by `/project-init`. Rules are always loaded into context — they enforce baseline guardrails without depending on a skill being invoked. Each rule is a lightweight trigger that invokes a full skill. Current rules: `git-safety` (no commits without approval), `bash-simplicity` (one command per call, use dedicated tools), `wiki-over-memory` (shared knowledge goes to wiki/skills, not memory), `work-habits` (scope, error overlays, tools), `workflow` (development lifecycle sequence).
 
 Separating these concerns means Claude loads only what's relevant to the current task, keeping context windows efficient.
 

@@ -95,7 +95,7 @@ For version bumps and releases, see [[Versioning#version-bump-procedure]].
 
 ### Deployment Page Convention **(platform pattern)**
 
-Every project wiki SHOULD have a `Deployment.md` page defining project-specific steps for `/submit`, `/deploy`, and `/publish`. Run `/curate-wiki` to generate it — it scans the codebase (CI workflows, package.json, deploy scripts) and asks the user about anything it cannot determine. See the `deployment` skill for the expected page format.
+Every project wiki MUST have a `Deployment.md` page defining project-specific steps for `/submit`, `/deploy`, and `/publish`. Run `/curate-wiki` to generate it — it scans the codebase (CI workflows, package.json, deploy scripts) and asks the user about anything it cannot determine. See the `deployment` skill for the expected page format.
 
 ### Pre-push Checklist
 
