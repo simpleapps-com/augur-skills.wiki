@@ -74,7 +74,7 @@ description: This skill should be used when the user asks to "review a PR", "che
 | Triggers | Quoted user phrases (`"create a hook"`, `"add a PreToolUse hook"`) | Vague topics (`"hook help"`, `"working with hooks"`) |
 | First sentence | The use case + trigger phrases | The skill's mechanics |
 
-The description is truncated at 1,536 chars (see [[#description-and-listing-budget]]) — anything past the first sentence MAY be cut. Front-load the trigger keywords.
+Each description is capped at ~1,536 chars, AND all descriptions together share a context-scaled listing budget (~1% of the window) — either limit can cut yours short (see [[#description-and-listing-budget]]). Anything past the first sentence MAY be dropped, so front-load the trigger keywords.
 
 ### Body writing style
 
@@ -102,7 +102,7 @@ Anthropic's authoring guidance (stricter than the 500-line ceiling):
 
 Reference files >10k words SHOULD include grep patterns in SKILL.md so Claude can search rather than read whole.
 
-## Skill Loading & Size Limits
+## Skill Loading and Description Budgets
 
 If you see "skill not loaded" messages or skills failing to trigger, the cause is almost always one of these budgets. Authoritative source: [Anthropic skills docs](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short).
 

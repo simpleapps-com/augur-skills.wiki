@@ -65,7 +65,7 @@ Install scopes:
 
 Always-loaded content (CLAUDE.md, rules without `paths`) is paid on every prompt. Write it as **pointers, not content** — short guardrails that invoke skills for detail (see [[Skill-Format#rules--skills-two-layer-pattern]]). Task-specific instructions belong in skills (on-demand), not rules (always-on). See the `context-efficiency` reference skill for platform limits and the evergreen content principle.
 
-Skill **descriptions** are also always loaded (so Claude can decide when to invoke), and share a budget that defaults to 1% of context window or 8,000 characters. When this budget is exceeded, descriptions get truncated and skills stop triggering reliably. See [[Skill-Format#skill-loading--size-limits]] for the budget mechanics, the `SLASH_COMMAND_TOOL_CHAR_BUDGET` env var, and `skillOverrides` for managing it.
+Skill **descriptions** are also always loaded (so Claude can decide when to invoke), and share a budget that defaults to 1% of context window or 8,000 characters. When this budget is exceeded, descriptions get truncated and skills stop triggering reliably. See [[Skill-Format#skill-loading-and-description-budgets]] for the budget mechanics, the `SLASH_COMMAND_TOOL_CHAR_BUDGET` env var, and `skillOverrides` for managing it.
 
 ## Conventions
 

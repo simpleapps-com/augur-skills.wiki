@@ -95,7 +95,7 @@ For version bumps and releases, see [[Versioning#version-bump-procedure]].
 
 ### Deployment Page Convention **(platform pattern)**
 
-Every project wiki MUST have a `Deployment.md` page defining project-specific steps for `/submit`, `/deploy`, and `/publish`. Run `/curate-wiki` to generate it — it scans the codebase (CI workflows, package.json, deploy scripts) and asks the user about anything it cannot determine. See the `deployment` skill for the expected page format.
+Every project wiki MUST have a `Deployment.md` page defining project-specific steps for `/submit`, `/stage`, and `/publish`. Run `/curate-wiki` to generate it — it scans the codebase (CI workflows, package.json, deploy scripts) and asks the user about anything it cannot determine. See the `deployment` skill for the expected page format.
 
 ### Pre-push Checklist
 
@@ -122,16 +122,16 @@ The simpleapps plugin provides a command-driven workflow for tackling tasks. Eac
 | `/file-issue` | File an issue (local or cross-repo) and cross-link it to the current work |
 | `/commit-message` | Generate a conventional commit message from staged changes |
 | `/submit` | Commit and create a PR for review |
-| `/deploy` | Deploy to staging (merge PRs, trigger staging build) |
+| `/stage` | Deploy to staging (merge PRs, trigger staging build) |
 | `/publish` | Version bump, tag, release to production (with verification) |
 | `/wiki` | Load the project wiki into context for reference |
 | `/curate-wiki` | Improve wiki, audit CLAUDE.md and rules for context efficiency |
 | `/wiki-audit` | Check wiki health — token budget, cross-links, orphan pages |
 | `/audit-augur-packages` | Audit site for custom code that duplicates augur packages |
 
-Typical flow: `/triage` → `/wip` → `/investigate` → `/discuss` → `/implement` → `/quality` → `/verify` → `/submit` → `/deploy` → `/publish`
+Typical flow: `/triage` → `/wip` → `/investigate` → `/discuss` → `/implement` → `/quality` → `/verify` → `/submit` → `/stage` → `/publish`
 
-Not every task uses all steps. Most daily work ends at `/submit`. `/deploy` and `/publish` are less frequent. The three shipping commands read project-specific steps from `wiki/Deployment.md` — run `/curate-wiki` to generate it.
+Not every task uses all steps. Most daily work ends at `/submit`. `/stage` and `/publish` are less frequent. The three shipping commands read project-specific steps from `wiki/Deployment.md` — run `/curate-wiki` to generate it.
 
 Commands like `/research` and `/discuss` can be used at any stage. `/quality`, `/curate-wiki`, and `/wiki-audit` can run independently.
 

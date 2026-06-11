@@ -1,6 +1,6 @@
 # Deployment
 
-How code gets from local to production. This page defines the steps that `/submit`, `/deploy`, and `/publish` execute. See the `deployment` skill for how these commands read this page.
+How code gets from local to production. This page defines the steps that `/submit`, `/stage`, and `/publish` execute. See the `deployment` skill for how these commands read this page.
 
 ## Submit
 
@@ -15,7 +15,7 @@ Pushing to main triggers CI (`.github/workflows/ci.yml`): typecheck, lint, test,
 
 ## Deploy
 
-No staging environment. This project publishes directly from main to production via `/publish`. Skip this step.
+**Not applicable — no staging environment.** This project publishes directly from main to production via `/publish`. When run, `/stage` MUST report that there is no staging environment and stop. There is no deploy step to execute.
 
 ## Publish
 
