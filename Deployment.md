@@ -11,7 +11,7 @@ Commit and push to main. This project uses direct push (small team, no PRs requi
 3. Run `gh auth setup-git` if credentials are stale
 4. Push to main: `git push origin main`
 
-Pushing to main triggers CI (`.github/workflows/ci.yml`): typecheck, lint, test, and build across Node 18/20/22. CI failure means the push broke something — fix immediately.
+Pushing to main triggers CI (`.github/workflows/ci.yml`): typecheck, lint, test, and build on Node 24 (current Active LTS). CI failure means the push broke something — fix immediately.
 
 ## Deploy
 
