@@ -143,6 +143,7 @@ The simpleapps plugin provides a command-driven workflow for tackling tasks. Eac
 | `/wiki` | Load the project wiki into context for reference |
 | `/curate-wiki` | Improve wiki, audit CLAUDE.md and rules for context efficiency |
 | `/wiki-audit` | Check wiki health: token budget, cross-links, orphan pages |
+| `/wiki-sync` | Commit, pull, and push the wiki repo. Wiki-only; grants nothing in `repo/` |
 | `/context-audit` | Break down what is consuming the context window |
 | `/contract-audit` | Find load-bearing code missing formal contracts |
 | `/process-wips` | Daily WIP reconciliation, retention, and wiki promotion |
