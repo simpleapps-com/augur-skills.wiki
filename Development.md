@@ -1,24 +1,20 @@
 # Development
 
-How to build, test, and contribute to augur-skills. Read this before making changes.
+How to work on and contribute to augur-skills. Read this before making changes.
 
 ## Why These Tools?
 
-- **pnpm** over npm/yarn — faster installs, strict dependency resolution, native workspace support
-- **vitest** over jest — native ESM support (this project is `"type": "module"`), faster execution, compatible API
-- **tsup** over tsc — bundles to a single file for the CLI, handles ESM output cleanly
-- **TypeScript** — only the CLI is TypeScript. Plugins are static markdown, no compilation needed
+- **pnpm** over npm/yarn: faster installs, strict dependency resolution, and `pnpm <script>` is pre-approved for agents (see `simpleapps:bash-simplicity`)
+- **Plain markdown** over any framework: Claude Code loads skills directly. There is no compile step, no bundler, and no test runner. The only executable code in the repo is `scripts/validate.mjs` and the plugin's own `mcp/` and `bin/` helpers
 
 ## Tech Stack
 
 | Tool | Purpose |
 |------|---------|
-| **pnpm** | Package manager + workspaces |
-| **TypeScript** | CLI source |
-| **tsup** | ESM bundler |
-| **vitest** | Testing (100% coverage MUST be maintained) |
-| **commander** | CLI parsing |
-| **Node 18+** | Runtime |
+| **pnpm** | Package manager; runs the validator and installs the git hooks |
+| **lefthook** | Pre-push hook. The repo's only dependency |
+| **Node 24+** | Runtime for `scripts/validate.mjs`. `engines` requires `>=24.0.0`; CI runs on 24 only |
+| **pnpm 9+** | `engines` requires `>=9.0.0` |
 
 ## Local Setup
 
@@ -51,32 +47,47 @@ Each project SHOULD follow this layout:
 {project}/
 ├── repo/        # This repository
 ├── wiki/        # GitHub wiki (cloned separately)
+├── goals/       # Active goal tracking, current cycle objectives (not in git)
 ├── wip/         # Work-in-progress files for active tasks (not in git)
 ├── tmp/         # Temporary files, scratch space (not in git)
 └── .simpleapps/ # Config, credentials, site profile (not in git)
 ```
 
-Wiki pages reference repo files and vice versa via relative paths (`../../wiki/`). The `wip/`, `tmp/`, and `.simpleapps/` directories sit outside both git trees — they can never be accidentally committed.
+Wiki pages reference repo files and vice versa via relative paths (`../../wiki/`). The `goals/`, `wip/`, `tmp/`, and `.simpleapps/` directories sit outside both git trees, so they cannot be accidentally committed.
 
-Run `/project-init` from any project root to verify and fix the layout automatically. This also syncs plugin rules into `repo/.claude/rules/` — baseline guardrails that are always loaded (see [[Skill-Format#rules--skills-two-layer-pattern]]).
+Run `/project-init` from any project root to verify and fix the layout automatically. This also syncs plugin rules into `repo/.claude/rules/`, the baseline guardrails that are always loaded (see [[Skill-Format#rules--skills-two-layer-pattern]]).
 
 ## Commands
 
 ```bash
-pnpm install            # Install dependencies
-pnpm build              # Build CLI
-pnpm test               # Run tests
-pnpm test:coverage      # Run tests with coverage
-pnpm typecheck          # TypeScript check
+pnpm install            # Install dependencies (lefthook only)
+pnpm validate           # Plugin validator (see below): the repo's only check
 ```
+
+### pnpm validate
+
+`scripts/validate.mjs` is this repo's only automated check. Everything it catches is invisible to a compiler, because plugins are static markdown. It fails the build on:
+
+- Version drift across `VERSION`, `marketplace.json` (top level AND every plugin entry), and each `plugin.json`
+- SKILL.md frontmatter problems: missing `name`/`description`, a `name` that does not match its directory, a non-kebab-case `name`
+- A SKILL.md over the 5K-token budget (~3,750 words), with a warning from 3,375 words
+- A `Skill("X")` reference in any command or skill that does not resolve to a real skill
+- Command frontmatter problems, including a `name` that does not match its filename
+- A rule file that starts with `---`. Rules load unconditionally, so frontmatter has no effect and is forbidden
+- Drift between `plugins/<plugin>/rules/` (canonical) and the `.claude/rules/` mirror, comparing same-named files only
+- `.claude/CLAUDE.md` over 200 lines
+
+MUST run `pnpm validate` after editing any skill, command, rule, or version field. `git push` runs it automatically (see [[#pre-push-checklist]]), so skipping it locally just moves the failure later.
+
+`pnpm validate` does NOT cover `plugins/<plugin>/output-styles/`. Output style frontmatter is unchecked; verify it by hand (see [[Testing#tier-1-checklist-structure]]).
 
 ## Day-to-Day Workflow
 
 1. Create a branch or work on `main` (small team, direct push is fine)
-2. Make changes — edit skills (markdown) or CLI (TypeScript)
-3. Run `pnpm typecheck && pnpm test` before committing
+2. Make changes: edit skills, commands, rules, or output styles (all markdown)
+3. Run `pnpm validate` before committing
 4. Commit using conventional format (see [[#conventions]])
-6. Push to `main`
+5. Push to `main`
 
 For version bumps and releases, see [[Versioning#version-bump-procedure]].
 
@@ -95,13 +106,17 @@ For version bumps and releases, see [[Versioning#version-bump-procedure]].
 
 ### Deployment Page Convention **(platform pattern)**
 
-Every project wiki MUST have a `Deployment.md` page defining project-specific steps for `/submit`, `/stage`, and `/publish`. Run `/curate-wiki` to generate it — it scans the codebase (CI workflows, package.json, deploy scripts) and asks the user about anything it cannot determine. See the `deployment` skill for the expected page format.
+Every project wiki MUST have a `Deployment.md` page defining project-specific steps for `/submit`, `/stage`, and `/publish`. Run `/curate-wiki` to generate it. The command scans the codebase (CI workflows, package.json, deploy scripts) and asks the user about anything it cannot determine. See the `deployment` skill for the expected page format.
 
 ### Pre-push Checklist
 
-1. `pnpm typecheck && pnpm test` MUST pass
+`lefthook.yml` installs a **pre-push hook** that runs `pnpm validate`. A push that fails it is rejected locally, before anything reaches GitHub. Run it yourself first so the failure arrives while you still have context:
+
+1. `pnpm validate` MUST pass (see [[#pnpm-validate]])
 2. Run `gh auth setup-git` before pushing (handles expired HTTPS credentials)
-3. Push with `git push origin main && git push origin vYYYY.MM.seq`
+3. Push the commit, then the tag, as two separate commands: `git push origin main`, then `git push origin vYYYY.MM.seq`
+
+MUST NOT use `--no-verify` to get past the hook. See `simpleapps:work-habits` "Resolve, never hide".
 
 ## Workflow Commands
 
@@ -109,16 +124,17 @@ The simpleapps plugin provides a command-driven workflow for tackling tasks. Eac
 
 | Command | Purpose |
 |---------|---------|
-| `/guide` | Learn how we work — run this first if new to the project |
+| `/guide` | Learn how we work. Run this first if new to the project |
 | `/project-init` | Verify project layout, sync plugin rules, configure permissions |
-| `/triage` | Show open PRs and unlinked issues — pick what to work on |
+| `/triage` | Show open PRs and unlinked issues, to pick what to work on |
 | `/wip` | Scaffold a WIP file from a Basecamp URL or GitHub issue |
-| `/research` | Deep web research on best practices — use anytime |
+| `/research` | Deep web research on best practices. Use anytime |
 | `/investigate` | Explore the codebase and update the WIP with findings |
-| `/discuss` | Conversational alignment — understand the work before acting |
+| `/discuss` | Conversational alignment. Understand the work before acting |
 | `/implement` | Execute the plan autonomously from WIP or session context |
 | `/quality` | Discover and run all code quality checks, fix everything |
-| `/verify` | Run E2E checklist from wiki's Testing page using Chrome automation |
+| `/sanity-check` | Did we solve the right problem, without errors of commission or omission? |
+| `/verify` | Run the E2E checklist from the wiki's [[Testing]] page using Chrome automation |
 | `/file-issue` | File an issue (local or cross-repo) and cross-link it to the current work |
 | `/commit-message` | Generate a conventional commit message from staged changes |
 | `/submit` | Commit and create a PR for review |
@@ -126,27 +142,41 @@ The simpleapps plugin provides a command-driven workflow for tackling tasks. Eac
 | `/publish` | Version bump, tag, release to production (with verification) |
 | `/wiki` | Load the project wiki into context for reference |
 | `/curate-wiki` | Improve wiki, audit CLAUDE.md and rules for context efficiency |
-| `/wiki-audit` | Check wiki health — token budget, cross-links, orphan pages |
-| `/audit-augur-packages` | Audit site for custom code that duplicates augur packages |
+| `/wiki-audit` | Check wiki health: token budget, cross-links, orphan pages |
+| `/context-audit` | Break down what is consuming the context window |
+| `/contract-audit` | Find load-bearing code missing formal contracts |
+| `/process-wips` | Daily WIP reconciliation, retention, and wiki promotion |
+| `/fyxer` | Process a Fyxer meeting recording and post it to Basecamp |
+| `/audit-augur-packages` | Audit a site for custom code that duplicates augur packages |
 
-Typical flow: `/triage` → `/wip` → `/investigate` → `/discuss` → `/implement` → `/quality` → `/verify` → `/submit` → `/stage` → `/publish`
+The table above WILL drift as commands are added. `ls plugins/simpleapps/commands/` is the current set.
 
-Not every task uses all steps. Most daily work ends at `/submit`. `/stage` and `/publish` are less frequent. The three shipping commands read project-specific steps from `wiki/Deployment.md` — run `/curate-wiki` to generate it.
+Typical flow: `/triage` → `/wip` → `/investigate` → `/discuss` → `/implement` → `/quality` → `/sanity-check` → `/verify` → `/submit` → `/stage` → `/publish`
 
-Commands like `/research` and `/discuss` can be used at any stage. `/quality`, `/curate-wiki`, and `/wiki-audit` can run independently.
+Not every task uses all steps. Most daily work ends at `/submit`. `/stage` and `/publish` are less frequent. The three shipping commands read project-specific steps from [[Deployment]] and refuse to run if the section they need is missing.
+
+### The WIP carries acceptance criteria
+
+The WIP file is the contract between the steps, not just a notepad. It holds a checkbox list that each command owns a slice of: `/wip` extracts the explicit asks from the issue or Basecamp item, `/investigate` adds the implied ones once the wiki and codebase are loaded, `/implement` ticks what it satisfied, and `/sanity-check` audits the list against the diff. `/implement` MUST refuse to start on a WIP with no criteria.
+
+The criteria MUST be written before the work, because an agent reading a finished diff reconstructs criteria the diff already satisfies. Writing them first is also what makes an omission visible: an unticked box is an artifact where otherwise nothing at all would appear. Format spec and the full ownership table live in the `simpleapps:wip` skill and MUST NOT be duplicated here.
+
+Commands like `/research` and `/discuss` MAY be used at any stage. `/quality`, `/curate-wiki`, `/wiki-audit`, `/context-audit`, and `/contract-audit` run independently. `/process-wips` runs daily, outside the lifecycle.
 
 ## Conventions
 
 - Commits MUST use conventional format (see [Conventional Commits](https://www.conventionalcommits.org/))
-- Tests MUST maintain 100% coverage
 - Plugins are static markdown directories, NOT pnpm workspaces
+- `plugins/<plugin>/rules/` is canonical; `.claude/rules/` mirrors the shared rules. Edit the plugin copy, then copy plugin → repo. `pnpm validate` fails on same-named drift
 
 ## Debugging
 
 | Problem | Fix |
 |---------|-----|
-| `pnpm test` fails | Check test output for specific failure; run single test with `pnpm vitest run <file>` |
-| `pnpm typecheck` errors | Fix TypeScript errors in `packages/cli/src/` |
-| SKILL.md frontmatter invalid | `name` MUST be kebab-case, `description` MUST exist |
-| `pnpm build` fails | Check `tsup` config in `packages/cli/` |
+| SKILL.md frontmatter invalid | `name` MUST be kebab-case and MUST match the directory name; `description` MUST exist |
+| `pnpm validate` reports version mismatch | A version field drifted from `VERSION`. See [[Versioning#versioned-files]] for the full list |
+| `pnpm validate` reports rule drift | `.claude/rules/<file>` differs from the canonical `plugins/<plugin>/rules/<file>`. Copy plugin → repo |
+| `pnpm validate` reports `Unknown Skill("X")` | A command or skill references a skill that does not exist. Check the name against `ls plugins/simpleapps/skills/` |
+| `pnpm validate` reports token budget exceeded | A SKILL.md passed ~3,750 words. Move detail into a sibling `.md` and link to it |
+| `git push` rejected without reaching GitHub | The lefthook pre-push hook failed. Read its output; MUST NOT bypass with `--no-verify` |
 | `gh auth` issues | Run `gh auth login` then `gh auth setup-git` |

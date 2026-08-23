@@ -6,12 +6,12 @@ How to create a plugin. A plugin is a directory under `plugins/` that bundles re
 
 Each directory type serves a distinct purpose in how Claude Code loads and uses content:
 
-- **`skills/`** — Loaded when Claude detects a matching task. The description in SKILL.md frontmatter drives skill selection. Skills also create `/slash-commands` — the platform now treats skills and commands equivalently.
-- **`commands/`** — Also creates `/slash-commands`. Functionally identical to skills — both paths work. Skills are the recommended path for new work; existing commands keep working.
-- **`agents/`** — Subagent definitions spawned via the Task tool for parallel or isolated work. *(Not yet active in any plugin.)*
-- **`references/`** — Supporting content that skills load on demand. Keeps SKILL.md files lean while providing deep context when needed. The same pattern works inline: any `.md` file alongside SKILL.md (referenced from it) loads only when Claude reads it — see [[Skill-Format#content]] on progressive disclosure. *(`references/` directory documented for future use — not yet active in any plugin.)*
-- **`hooks/`** — Event handlers that run automatically on triggers (e.g., pre-commit, post-tool-call). *(Documented for future use — not yet active in any plugin.)*
-- **`rules/`** — Rule templates synced into project `repo/.claude/rules/` by `/project-init`. Rules are always loaded into context — they enforce baseline guardrails without depending on a skill being invoked. Each rule is a lightweight trigger that invokes a full skill. **Rules are plain markdown with NO YAML frontmatter** — because they load unconditionally, `description`/`globs` (the Cursor `.mdc` conditional-attach convention) have no effect here and are forbidden; `scripts/validate.mjs` enforces this. Current rules: `git-safety` (no commits without approval), `bash-simplicity` (one command per call, use dedicated tools), `wiki-over-memory` (shared knowledge goes to wiki/skills, not memory), `work-habits` (scope, error overlays, tools), `workflow` (development lifecycle sequence).
+- **`skills/`**: loaded when Claude detects a matching task. The description in SKILL.md frontmatter drives skill selection. Skills also create `/slash-commands`; the platform now treats skills and commands equivalently.
+- **`commands/`**: also creates `/slash-commands`. Functionally identical to skills, both paths work. Skills are the recommended path for new work; existing commands keep working.
+- **`agents/`**: subagent definitions spawned via the Agent tool for parallel or isolated work. *(Directory exists but is empty; no plugin ships an agent yet.)*
+- **`references/`**: supporting content that skills load on demand. Keeps SKILL.md files lean while providing deep context when needed. The same pattern works inline: any `.md` file alongside SKILL.md (referenced from it) loads only when Claude reads it. See [[Skill-Format#content]] on progressive disclosure. *(`references/` directory documented for future use, not yet active in any plugin.)*
+- **`hooks/`**: event handlers the harness fires on lifecycle events. No plugin ships one yet. See [[#hooks]] for the mechanics.
+- **`rules/`**: rule templates synced into project `repo/.claude/rules/` by `/project-init`. Rules are always loaded into context, so they enforce baseline guardrails without depending on a skill being invoked. A rule SHOULD be a lightweight trigger that invokes a full skill for detail (see [[Skill-Format#rules--skills-two-layer-pattern]]). **Rules are plain markdown with NO YAML frontmatter.** Because they load unconditionally, `description`/`globs` (the Cursor `.mdc` conditional-attach convention) have no effect here and are forbidden; `scripts/validate.mjs` enforces this. Run `ls plugins/simpleapps/rules/` for the current set. Every rule is paid on every prompt, so a new rule MUST justify that standing cost.
 
 Separating these concerns means Claude loads only what's relevant to the current task, keeping context windows efficient.
 
@@ -73,16 +73,36 @@ The `version` MUST match the `VERSION` file at the repo root. See [[Versioning#s
 2. Add `.claude-plugin/plugin.json` with name, description, version
 3. Add at least one skill: `skills/<skill-name>/SKILL.md` (see [[Skill-Format#example]])
 4. Register in `.claude-plugin/marketplace.json` (see [[Marketplace#plugin-entry-fields]])
-5. Run `pnpm typecheck && pnpm test` to verify
+5. Run `pnpm validate` to verify
 
 ## Optional Directories
 
 | Directory | Purpose |
 |-----------|---------|
 | `commands/` | Markdown slash command files (e.g., `commit-message.md`) |
-| `agents/` | Subagent definition files (placeholder — not yet used) |
-| `hooks/` | Event handlers scoped to plugin lifecycle *(not yet active)* |
+| `agents/` | Subagent definition files (placeholder, not yet used) |
+| `hooks/` | `hooks.json` declaring event handlers (see [[#hooks]]) *(not yet active)* |
 | `references/` | Reference materials consumed by skills at runtime *(not yet active)* |
-| `rules/` | Rule templates synced into projects by `/project-init` (see [[Skill-Format#rules--skills-two-layer-pattern]]). Always loaded — enforces baseline guardrails. |
+| `rules/` | Rule templates synced into projects by `/project-init` (see [[Skill-Format#rules--skills-two-layer-pattern]]). Always loaded, enforcing baseline guardrails. |
+
+## Hooks
+
+No plugin in this repo ships hooks yet. The mechanics are recorded here so the first one does not start from research.
+
+A hook is a **deterministic trigger**. The harness fires it on an event and the model has no say. That makes hooks the only way to guarantee an action on every occurrence of something. A rule guarantees only presence in context, which is a weaker thing (see [[Architecture#context-efficiency]]).
+
+**Location.** `hooks/hooks.json` in the plugin root, or inline in `plugin.json`.
+
+**Types.** `command` (shell script), `prompt` (evaluate a prompt with an LLM), `agent` (agentic verifier with tools, experimental), `http` (POST the event JSON to a URL), and `mcp_tool` (call a tool on a configured MCP server). `prompt` and `agent` take `$ARGUMENTS` as the placeholder for the hook input JSON.
+
+**`type: "prompt"` needs no script.** It is the type that fits this repo: a hook ships as JSON next to markdown, adding no executable. A `command` hook costs a script plus a runtime to execute it.
+
+**Matchers are not universal.** `PreToolUse` and `PostToolUse` match on tool name. `UserPromptSubmit`, `Stop`, `PostToolBatch`, and others accept no matcher and fire on every occurrence; a `matcher` field added to them is silently ignored. A hook on an unmatched event pays its cost every turn, so an LLM-evaluated hook there MUST justify running unconditionally.
+
+**Blocking.** Exit code 2 blocks. On `UserPromptSubmit` it erases the prompt; on `Stop` it prevents the turn ending and continues the conversation. The docs describe no circuit breaker for a `Stop` hook that keeps blocking, so a subjective pass/fail condition there risks wedging the session.
+
+**Choosing the event.** A check needs a comparison target. `Stop` receives `last_assistant_message`, which is the final response text and nothing else, so it can verify the shape of a report but cannot detect work that was never done. Put that kind of check where the criteria already exist (see [[Development#workflow-commands]]), not in a hook.
+
+Reference: [Hooks](https://code.claude.com/docs/en/hooks), [Plugins](https://code.claude.com/docs/en/plugins-reference).
 | `mcp/` | MCP server implementations (e.g., `basecamp.py`) |
 | `bin/` | Shell scripts added to user's PATH via `project-defaults` setup |

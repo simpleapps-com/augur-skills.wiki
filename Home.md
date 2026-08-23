@@ -10,20 +10,20 @@ Curated skills marketplace for [Claude Code](https://code.claude.com).
 
 | You are a... | Start here |
 |--------------|------------|
-| **Claude Code user** | [[Getting-Started#for-claude-code-users-marketplace]] — Install and use skills |
-| **Plugin author** | [[Plugin-Structure#directory-layout]] — Create your own plugin |
-| **Contributor** | [[Development#commands]] — Build, test, and release |
-| **AI agent** | [[Architecture#three-layers]] — Project structure and conventions |
-| **Working on a task** | [[Development#workflow-commands]] — Command-driven workflow from triage to production release |
+| **Claude Code user** | [[Getting-Started#install]]: install and use skills |
+| **Plugin author** | [[Plugin-Structure#directory-layout]]: create your own plugin |
+| **Contributor** | [[Development#commands]]: validate and release. Start with [[Development#pnpm-validate]] |
+| **AI agent** | [[Architecture#two-layers]]: project structure and conventions |
+| **Working on a task** | [[Development#workflow-commands]]: command-driven workflow from triage to production release |
 
 ---
 
 ## What is augur-skills?
 
-**augur-skills** is both a Claude Code plugin marketplace and an npm package for distributing skills to less technical users.
+**augur-skills** is a Claude Code plugin marketplace: static markdown skills distributed through `/plugin install`.
 
 - **Marketplace** = this repo. One marketplace, many plugins.
-- **Plugin** = a bundle of related skills (+ optional agents, commands, hooks, rules).
+- **Plugin** = a bundle of related skills, plus optional agents, commands, hooks, and rules.
 - **Skill** = an individual `SKILL.md`. Namespaced as `plugin:skill`.
 
 ```
@@ -39,10 +39,13 @@ augur-skills (marketplace)
 
 ## Quick Links
 
-- [[Architecture#monorepo-structure]] — How marketplace, plugins, and CLI fit together
-- [[Plugin-Structure#directory-layout]] — Required files and directories for a plugin
-- [[Skill-Format#required-frontmatter]] — SKILL.md authoring spec
-- [[Marketplace#required-fields]] — marketplace.json configuration
-- [[Versioning#version-bump-procedure]] — Version management and release process
-- [[Deployment]] — How code gets from local to production (submit, deploy, publish)
-- [[Development#commands]] — Build commands and tech stack
+- [[Architecture#repo-structure]]: how the marketplace and plugins fit together
+- [[Plugin-Structure#directory-layout]]: required files and directories for a plugin
+- [[Plugin-Structure#hooks]]: hook types, location, and which events accept a matcher
+- [[Skill-Format#required-frontmatter]]: SKILL.md authoring spec
+- [[Marketplace#required-fields]]: marketplace.json configuration
+- [[Versioning#version-bump-procedure]]: version management and release process
+- [[Deployment]]: how code gets from local to production (submit, deploy, publish)
+- [[Development#commands]]: repo commands and tech stack
+- [[Development#the-wip-carries-acceptance-criteria]]: how the WIP contract works across the lifecycle
+- [[Testing#test-tiers]]: how to verify a change before shipping it

@@ -29,14 +29,16 @@ These are Claude Code platform features available to any skill. Fields marked wi
 | `disable-model-invocation` | `true` to prevent Claude from auto-loading this skill | Skills that SHOULD only run when explicitly invoked via `/skill-name`. Also removes the description from context, freeing budget |
 | `user-invocable` | `false` to hide from the `/` menu | Reference skills loaded by other skills, not meant for direct user invocation |
 | `allowed-tools` * | Tools Claude MAY use without permission when skill is active | Skills that need Bash, Read, etc. without prompting each time |
+| `disallowed-tools` | Tools removed from Claude's pool while the skill is active | Autonomous skills that MUST never call a tool (e.g. `AskUserQuestion` in a background loop) |
 | `model` | Model to use when this skill is active | Skills optimized for a specific model (e.g., haiku for fast tasks) |
 | `context` | `fork` to run in a forked subagent context | Skills that do isolated work and shouldn't pollute the main conversation |
 | `agent` | Subagent type to use when `context: fork` is set | Paired with `context: fork` to specify the agent type |
+| `background` | With `context: fork`, `false` waits for the result in the invoking turn | Forked skills whose output the current turn needs. Default `true` (runs in background) |
 | `effort` | Effort level override: `low`, `medium`, `high`, `xhigh`, `max` | Skills where reasoning depth matters (e.g., `high` for research, `low` for triage). Levels available depend on model |
 | `shell` | `bash` (default) or `powershell` for `` !`command` `` execution | Cross-platform skills running on Windows |
 | `hooks` | Hooks scoped to this skill's lifecycle | Skills that need pre/post processing (e.g., validation before commit) |
 
-**Note:** `allowed-tools` is an allowlist only — there is no `disallowed-tools` for skills. To deny tools, use `permissions.deny` in `settings.json`. Agents (`.claude/agents/*.md`) do support `disallowedTools`.
+**Note:** `allowed-tools` and `disallowed-tools` are both turn-scoped. The grant or restriction clears when the user sends the next message, even though the skill body [stays in context](#skill-content-lifecycle). For durable rules use `permissions.allow` / `permissions.deny` in `settings.json`. Neither field can remove `EndConversation` while any other tool remains.
 
 ## Content
 
@@ -44,17 +46,17 @@ Everything after the frontmatter is the skill's instructions in markdown. This i
 
 **SKILL.md SHOULD stay under 500 lines** (per [Anthropic's authoring guidance](https://code.claude.com/docs/en/skills#add-supporting-files)). If a skill needs more context, move detailed reference content into separate `.md` files in the same directory and reference them from SKILL.md. These load only when Claude explicitly reads them, keeping the initial context lean.
 
-Once a skill is invoked, its rendered content enters the conversation and **stays in context for the rest of the session** — Claude Code does not re-read the file on later turns. Every line is a recurring token cost. State what to do, not how or why; apply the same brevity test you would for CLAUDE.md.
+Once a skill is invoked, its rendered content enters the conversation and **stays in context for the rest of the session**. Claude Code does not re-read the file on later turns. Every line is a recurring token cost. State what to do, not how or why; apply the same brevity test you would for CLAUDE.md.
 
 ### Special syntax
 
-- **`${CLAUDE_SKILL_DIR}`** — resolves to the skill's directory at runtime. Use it to reference sibling files without hardcoding paths.
-- **`${CLAUDE_SESSION_ID}`** — the current session ID. Useful for logging or session-scoped files.
-- **`${CLAUDE_EFFORT}`** — current effort level (`low`/`medium`/`high`/`xhigh`/`max`). Use to adapt skill content to active effort.
-- **`$ARGUMENTS`**, **`$ARGUMENTS[N]`**, **`$N`** — positional argument substitution. `$0`, `$1` etc. for individual args; `$ARGUMENTS` for the full string.
-- **`$name`** — named argument from the `arguments` frontmatter list.
-- **`` !`command` ``** — dynamic context injection. Runs a shell command before the skill content is sent to Claude; the output replaces the placeholder. Use `` ```! `` fenced blocks for multi-line commands. Disable repo-wide via `"disableSkillShellExecution": true` in settings.
-- **`ultrathink`** — include this word anywhere in skill content to enable extended thinking.
+- **`${CLAUDE_SKILL_DIR}`**: resolves to the skill's directory at runtime. Use it to reference sibling files without hardcoding paths.
+- **`${CLAUDE_SESSION_ID}`**: the current session ID. Useful for logging or session-scoped files.
+- **`${CLAUDE_EFFORT}`**: current effort level (`low`/`medium`/`high`/`xhigh`/`max`). Use to adapt skill content to active effort.
+- **`$ARGUMENTS`**, **`$ARGUMENTS[N]`**, **`$N`**: positional argument substitution. `$0`, `$1` etc. for individual args; `$ARGUMENTS` for the full string.
+- **`$name`**: named argument from the `arguments` frontmatter list.
+- **`` !`command` ``**: dynamic context injection. Runs a shell command before the skill content is sent to Claude; the output replaces the placeholder. Use `` ```! `` fenced blocks for multi-line commands. Disable repo-wide via `"disableSkillShellExecution": true` in settings.
+- **`ultrathink`**: include this word anywhere in skill content to request deeper reasoning for that turn. Claude Code adds an in-context instruction; the effort level sent to the API is unchanged. `think` / `think hard` / `think more` are NOT keywords and are passed through as ordinary text.
 
 ## Authoring Conventions
 
@@ -74,7 +76,7 @@ description: This skill should be used when the user asks to "review a PR", "che
 | Triggers | Quoted user phrases (`"create a hook"`, `"add a PreToolUse hook"`) | Vague topics (`"hook help"`, `"working with hooks"`) |
 | First sentence | The use case + trigger phrases | The skill's mechanics |
 
-Each description is capped at ~1,536 chars, AND all descriptions together share a context-scaled listing budget (~1% of the window) — either limit can cut yours short (see [[#description-and-listing-budget]]). Anything past the first sentence MAY be dropped, so front-load the trigger keywords.
+Each description is capped at ~1,536 chars, AND all descriptions together share a context-scaled listing budget (~1% of the window). Either limit can cut yours short (see [[#description-and-listing-budget]]). Anything past the first sentence MAY be dropped, so front-load the trigger keywords.
 
 ### Body writing style
 
@@ -112,18 +114,18 @@ Skill **names** are always loaded into context so Claude knows what's available.
 
 | Limit | Value | Notes |
 |-------|-------|-------|
-| Per-skill description cap | **1,536 characters** | Combined `description` + `when_to_use`. Truncated beyond this, regardless of total budget |
-| Total listing budget | **1% of context window** | Fallback: **8,000 characters** when scaling can't be determined |
-| Override env var | `SLASH_COMMAND_TOOL_CHAR_BUDGET` | Raise the listing budget explicitly |
+| Per-skill description cap | **1,536 characters** | Combined `description` + `when_to_use`. Truncated beyond this, regardless of total budget. Configurable via `skillListingMaxDescChars` |
+| Total listing budget | **1% of the model's context window** | Raise with the `skillListingBudgetFraction` setting (e.g. `0.02` = 2%) |
+| Override env var | `SLASH_COMMAND_TOOL_CHAR_BUDGET` | Sets a fixed character count instead of a fraction |
 
-When the total budget is exceeded, Claude Code shortens descriptions to fit, which can strip the keywords Claude needs to match a request. Symptom: a skill exists but Claude never auto-loads it, or you see a message about descriptions being trimmed.
+When the listing overflows, Claude Code drops descriptions **starting with the skills invoked least**, so frequently used skills keep their full text and a rarely used skill is the first to lose the keywords that would have triggered it. Symptom: a skill exists but Claude never auto-loads it.
 
 ### Mitigations
 
-1. **Lead with the use case in `description`** — the first sentence MUST contain the trigger keywords. Truncation cuts from the end.
-2. **Keep descriptions concise** — under ~200 chars where possible. Push detail into `when_to_use`, which is dropped first.
-3. **Set low-priority skills to `"name-only"`** in `skillOverrides` — see [[#skill-overrides]].
-4. **Hide non-trigger skills with `disable-model-invocation: true`** — removes the description from context entirely; user can still invoke via `/name`.
+1. **Lead with the use case in `description`**: the first sentence MUST contain the trigger keywords. Truncation cuts from the end.
+2. **Keep descriptions concise**: under ~200 chars where possible. Push detail into `when_to_use`, which is dropped first.
+3. **Set low-priority skills to `"name-only"`** in `skillOverrides`. See [[#skill-overrides]].
+4. **Hide non-trigger skills with `disable-model-invocation: true`**: removes the description from context entirely; user can still invoke via `/name`.
 5. **Hide reference skills with `user-invocable: false`** combined with the above when only other skills load them via `Skill("name")`.
 6. **Raise the budget**: `export SLASH_COMMAND_TOOL_CHAR_BUDGET=16000` (or higher) if you genuinely need many descriptions in context.
 
@@ -157,7 +159,7 @@ If a skill seems to "wear off," re-invoke it to restore the full content.
 }
 ```
 
-Plugin skills are not affected by `skillOverrides` — manage those through `/plugin`.
+Plugin skills are not affected by `skillOverrides`. Manage those through `/plugin`.
 
 ## Version Tracking
 
@@ -169,7 +171,7 @@ Version is tracked at the **plugin level** (`plugin.json`), NOT in individual SK
 ---
 name: code-review
 description: This skill should be used when the user asks to "review a PR", "check staged diff", or before commit. Covers code quality, security, and test coverage.
-allowed-tools: ["Bash", "Read", "Grep"]
+allowed-tools: ["Bash", "Read"]
 ---
 
 # Code Review
@@ -180,11 +182,11 @@ For deep architectural review, consult [architecture-checklist.md](architecture-
 For language-specific patterns, consult [patterns/](patterns/).
 ```
 
-The description uses third-person trigger form ("This skill should be used when…") with quoted user phrases, so Claude's auto-trigger matches more phrasings and survives the 1,536-char truncation. The body uses imperative form ("Review the staged changes…", not "You should review…"). Detailed reference material lives in sibling files that load only when Claude reads them — keeping the initial activation cost low. This is **progressive disclosure**: the SKILL.md is a navigation hub, not a manual.
+The description uses third-person trigger form ("This skill should be used when…") with quoted user phrases, so Claude's auto-trigger matches more phrasings and survives the 1,536-char truncation. The body uses imperative form ("Review the staged changes…", not "You should review…"). Detailed reference material lives in sibling files that load only when Claude reads them, keeping the initial activation cost low. This is **progressive disclosure**: the SKILL.md is a navigation hub, not a manual.
 
 ## Reference Skills
 
-A reference skill is a non-user-invocable skill that other skills and commands load for shared guardrails or conventions. Set `user-invocable: false` to hide it from the `/` menu — it only activates when another skill calls `Skill("name")`.
+A reference skill is a non-user-invocable skill that other skills and commands load for shared guardrails or conventions. Set `user-invocable: false` to hide it from the `/` menu. It only activates when another skill calls `Skill("name")`.
 
 Example: `git-safety` is a reference skill that enforces "MUST NOT commit without user approval." Commands like `/curate-wiki` and `/implement` load it via `Skill("git-safety")`, ensuring the rule is consistent across all workflows without duplicating it in every command.
 
@@ -192,22 +194,38 @@ Use reference skills when a behavioral rule MUST apply across multiple skills or
 
 ### Rules + Skills: Two-Layer Pattern
 
-For critical guardrails, use both layers: a **rule** (always loaded) that triggers a **skill** (full context on demand). The rule in `rules/` is a lightweight pointer — always in context, enforces the baseline. The skill in `skills/` provides detailed behavioral guidance when invoked.
+For critical guardrails, use both layers: a **rule** (always loaded) that triggers a **skill** (full context on demand). The rule in `rules/` is a lightweight pointer that stays in context and enforces the baseline. The skill in `skills/` provides detailed behavioral guidance when invoked.
 
-Current rule+skill pairs:
+The economics are the point. A pointer rule costs tens of tokens on every prompt and its skill costs nothing until needed. A rule carrying the full guidance inline pays the whole cost on every prompt forever, including the overwhelming majority of prompts where it is irrelevant.
+
+Rules that follow the pattern (each ends with `Load Skill("X")`):
 
 | Rule | Skill it invokes | What it enforces |
 |------|-----------------|-----------------|
+| `bash-simplicity` | `bash-simplicity` | One command per call, dedicated tools over shell equivalents |
+| `code-contracts` | `code-contracts` | Formal contracts on load-bearing code; drift is a defect |
 | `git-safety` | `git-safety` | No commits, pushes, or PRs without user approval |
-| `bash-simplicity` | `bash-simplicity` | One command per call, use dedicated tools, avoid denied commands |
 | `wiki-over-memory` | `wiki` | Shared knowledge goes to wiki/skills, not memory |
-| `work-habits` | `work-habits` | Scope, error overlays, use dedicated tools |
+| `work-habits` | `work-habits` | Scope, error overlays, verify before claiming done |
 | `workflow` | `workflow` | Development lifecycle sequence, session knowledge capture |
+
+Rules that carry their guidance inline, by decision:
+
+| Rule | Why it stays inline |
+|------|--------------------|
+| `chrome-resilience` | The retry procedure is short enough that a skill hop would cost more than it saves |
+| `subagent-briefing` | The briefing requirements MUST be in context at the moment delegation is decided. A rule that says "load a skill before delegating" gets skipped precisely when the agent is in a hurry |
+| `tldr-last` | It governs the shape of every response, including the guarantee that a blocking question reaches the screen instead of dying in a thinking block. A skill hop at the end of every turn costs more than the rule does standing |
+| `verify-before-asserting` | It governs every claim the agent makes, at the moment of making it. There is no `verify-before-asserting` skill to hop to, and loading one before each assertion would cost more than the rule does standing |
+
+The pointer pattern is the default, not an absolute. A rule MAY keep its content inline when it is small and when the cost of an agent *not* loading the skill is higher than the standing token cost. Both of these clear that bar. A rule that grows past roughly this size SHOULD be reassessed.
+
+Repo-only rules (`marketplace`, `plugin-structure`, `skill-format`, `skill-token-limit`, `versioning`) live in `.claude/rules/` without a plugin counterpart. They govern work on this repo itself and MUST NOT be shipped to projects. `pnpm validate` compares same-named files only, so their absence from the plugin is not drift.
 
 See [[Plugin-Structure#why-this-structure]] for where rules fit in the plugin layout.
 
 ## File Location
 
-Skills MUST live at: `plugins/<plugin-name>/skills/<skill-name>/SKILL.md` (see [[Plugin-Structure#directory-layout]]). Files in `commands/` are functionally identical — the platform treats skills and commands equivalently (see [[Plugin-Structure#why-this-structure]]).
+Skills MUST live at: `plugins/<plugin-name>/skills/<skill-name>/SKILL.md` (see [[Plugin-Structure#directory-layout]]). Files in `commands/` are functionally identical; the platform treats skills and commands equivalently (see [[Plugin-Structure#why-this-structure]]).
 
 Skills are namespaced as `plugin-name:skill-name` (see [[Architecture#conventions]]). Additional reference files MAY be placed alongside SKILL.md in the same directory.
