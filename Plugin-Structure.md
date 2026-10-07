@@ -2,6 +2,8 @@
 
 How to create a plugin. A plugin is a directory under `plugins/` that bundles related skills, commands, and agents.
 
+This page is **this repo's conventions**, which are stricter than the platform. For everything the platform supports (LSP servers, monitors, themes, workflows, `userConfig`, mods, and more), see [[Plugin-Capabilities]].
+
 ## Why This Structure?
 
 Each directory type serves a distinct purpose in how Claude Code loads and uses content:
@@ -31,14 +33,16 @@ plugins/<name>/
 ├── hooks/                    # Optional: event handlers
 ├── references/               # Optional: reference materials for skills
 ├── rules/                    # Optional: rule templates synced to projects
+├── output-styles/            # Optional: output style markdown files
+├── .mcp.json                 # Optional: MCP server definitions
 ├── mcp/                      # Optional: MCP server implementations
-├── bin/                      # Optional: shell scripts added to PATH
+├── bin/                      # Optional: executables on the Bash tool's PATH
 └── README.md                 # Optional
 ```
 
 ## Requirements
 
-- Each plugin MUST have `.claude-plugin/plugin.json` with `name`, `description`, `version`
+- Each plugin MUST have `.claude-plugin/plugin.json` with `name`, `description`, `version` (repo convention; the platform requires only `name`)
 - Each plugin MUST have at least one of: `skills/`, `agents/`, `commands/`
 - Each skill MUST have a `SKILL.md` file (see [[Skill-Format#required-frontmatter]])
 
@@ -59,6 +63,8 @@ The `version` MUST match the `VERSION` file at the repo root. See [[Versioning#s
 | Field | Type | Purpose |
 |-------|------|---------|
 | `author` | object | `name` and `email` of the plugin author |
+
+The platform accepts many more (`displayName`, `dependencies`, `userConfig`, component path overrides, etc.). See [[Plugin-Capabilities#pluginjson]].
 
 ## Naming Conventions
 
@@ -83,7 +89,11 @@ The `version` MUST match the `VERSION` file at the repo root. See [[Versioning#s
 | `agents/` | Subagent definition files (placeholder, not yet used) |
 | `hooks/` | `hooks.json` declaring event handlers (see [[#hooks]]) *(not yet active)* |
 | `references/` | Reference materials consumed by skills at runtime *(not yet active)* |
-| `rules/` | Rule templates synced into projects by `/project-init` (see [[Skill-Format#rules--skills-two-layer-pattern]]). Always loaded, enforcing baseline guardrails. |
+| `rules/` | Rule templates synced into projects by `/project-init` (see [[Skill-Format#rules--skills-two-layer-pattern]]). Always loaded, enforcing baseline guardrails. Repo convention, not a platform component |
+| `output-styles/` | Output style markdown files (`goldilocks.md` etc.), selectable via `/output-style` |
+| `.mcp.json` | MCP server definitions; paths use `${CLAUDE_PLUGIN_ROOT}` |
+| `mcp/` | MCP server implementations (e.g., `basecamp.py`). Repo convention; the platform only reads `.mcp.json` |
+| `bin/` | Executables on the Bash tool's `PATH` while the plugin is enabled. Its presence blocks install via claude.ai and Cowork |
 
 ## Hooks
 
@@ -103,6 +113,6 @@ A hook is a **deterministic trigger**. The harness fires it on an event and the 
 
 **Choosing the event.** A check needs a comparison target. `Stop` receives `last_assistant_message`, which is the final response text and nothing else, so it can verify the shape of a report but cannot detect work that was never done. Put that kind of check where the criteria already exist (see [[Development#workflow-commands]]), not in a hook.
 
+**Mods.** The same `hooks/hooks.json` MAY list a JS/TS module under `modules`, making the plugin a mod: in-process functions that can draw UI and intercept events. See [[Plugin-Capabilities#mods]].
+
 Reference: [Hooks](https://code.claude.com/docs/en/hooks), [Plugins](https://code.claude.com/docs/en/plugins-reference).
-| `mcp/` | MCP server implementations (e.g., `basecamp.py`) |
-| `bin/` | Shell scripts added to user's PATH via `project-defaults` setup |

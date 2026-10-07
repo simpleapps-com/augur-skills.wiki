@@ -42,6 +42,7 @@ augur-skills (marketplace)
 - [[Architecture#repo-structure]]: how the marketplace and plugins fit together
 - [[Plugin-Structure#directory-layout]]: required files and directories for a plugin
 - [[Plugin-Structure#hooks]]: hook types, location, and which events accept a matcher
+- [[Plugin-Capabilities]]: everything the platform lets a plugin do, including mods
 - [[Skill-Format#required-frontmatter]]: SKILL.md authoring spec
 - [[Marketplace#required-fields]]: marketplace.json configuration
 - [[Versioning#version-bump-procedure]]: version management and release process

@@ -6,6 +6,8 @@ How to configure the marketplace registry. The marketplace is defined by `.claud
 
 The marketplace JSON is the index that tells Claude Code (and the CLI) what plugins exist and where to find them. Without it, there's no way to discover or install plugins from this repo. The `owner` field identifies who maintains the marketplace. The `version` field ensures the CLI and all plugins stay in sync.
 
+The fields below are **this repo's convention**. The platform requires only `name`, `owner.name`, and `plugins` at the top level, and `name` + `source` per entry; it also supports `github`, `git-subdir`, `npm`, `archive`, and `command` sources, `strict` mode, and more. See [[Plugin-Capabilities#marketplace]].
+
 ## Required Fields
 
 ```json

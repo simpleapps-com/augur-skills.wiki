@@ -48,7 +48,7 @@ Each project SHOULD follow this layout:
 ├── repo/        # This repository
 ├── wiki/        # GitHub wiki (cloned separately)
 ├── goals/       # Active goal tracking, current cycle objectives (not in git)
-├── wip/         # Work-in-progress files for active tasks (not in git)
+├── wip/         # Work-in-progress files for active tasks; README.md indexes them + open issues (not in git)
 ├── tmp/         # Temporary files, scratch space (not in git)
 └── .simpleapps/ # Config, credentials, site profile (not in git)
 ```
@@ -106,7 +106,7 @@ For version bumps and releases, see [[Versioning#version-bump-procedure]].
 
 ### Deployment Page Convention **(platform pattern)**
 
-Every project wiki MUST have a `Deployment.md` page defining project-specific steps for `/submit`, `/stage`, and `/publish`. Run `/curate-wiki` to generate it. The command scans the codebase (CI workflows, package.json, deploy scripts) and asks the user about anything it cannot determine. See the `deployment` skill for the expected page format.
+Every project wiki MUST have a `Deployment.md` page defining project-specific steps for `/submit`, `/stage`, and `/publish`. Run `/wiki-curate` to generate it. The command scans the codebase (CI workflows, package.json, deploy scripts) and asks the user about anything it cannot determine. See the `deployment` skill for the expected page format.
 
 ### Pre-push Checklist
 
@@ -126,7 +126,7 @@ The simpleapps plugin provides a command-driven workflow for tackling tasks. Eac
 |---------|---------|
 | `/guide` | Learn how we work. Run this first if new to the project |
 | `/project-init` | Verify project layout, sync plugin rules, configure permissions |
-| `/triage` | Show open PRs and unlinked issues, to pick what to work on |
+| `/triage` | Show open PRs and unlinked issues, to pick what to work on; refreshes the `wip/README.md` index |
 | `/wip` | Scaffold a WIP file from a Basecamp URL or GitHub issue |
 | `/research` | Deep web research on best practices. Use anytime |
 | `/investigate` | Explore the codebase and update the WIP with findings |
@@ -141,7 +141,7 @@ The simpleapps plugin provides a command-driven workflow for tackling tasks. Eac
 | `/stage` | Deploy to staging (merge PRs, trigger staging build) |
 | `/publish` | Version bump, tag, release to production (with verification) |
 | `/wiki` | Load the project wiki into context for reference |
-| `/curate-wiki` | Improve wiki, audit CLAUDE.md and rules for context efficiency |
+| `/wiki-curate` | Improve wiki, audit CLAUDE.md and rules for context efficiency |
 | `/wiki-audit` | Check wiki health: token budget, cross-links, orphan pages |
 | `/wiki-sync` | Commit, pull, and push the wiki repo. Wiki-only; grants nothing in `repo/` |
 | `/context-audit` | Break down what is consuming the context window |
@@ -160,9 +160,9 @@ Not every task uses all steps. Most daily work ends at `/submit`. `/stage` and `
 
 The WIP file is the contract between the steps, not just a notepad. It holds a checkbox list that each command owns a slice of: `/wip` extracts the explicit asks from the issue or Basecamp item, `/investigate` adds the implied ones once the wiki and codebase are loaded, `/implement` ticks what it satisfied, and `/sanity-check` audits the list against the diff. `/implement` MUST refuse to start on a WIP with no criteria.
 
-The criteria MUST be written before the work, because an agent reading a finished diff reconstructs criteria the diff already satisfies. Writing them first is also what makes an omission visible: an unticked box is an artifact where otherwise nothing at all would appear. Format spec and the full ownership table live in the `simpleapps:wip` skill and MUST NOT be duplicated here.
+The criteria MUST be written before the work, because an agent reading a finished diff reconstructs criteria the diff already satisfies. Writing them first is also what makes an omission visible: an unticked box is an artifact where otherwise nothing at all would appear. Format spec and the full ownership table live in the `simpleapps:wip-conventions` skill and MUST NOT be duplicated here.
 
-Commands like `/research` and `/discuss` MAY be used at any stage. `/quality`, `/curate-wiki`, `/wiki-audit`, `/context-audit`, and `/contract-audit` run independently. `/process-wips` runs daily, outside the lifecycle.
+Commands like `/research` and `/discuss` MAY be used at any stage. `/quality`, `/wiki-curate`, `/wiki-audit`, `/context-audit`, and `/contract-audit` run independently. `/process-wips` runs daily, outside the lifecycle.
 
 ## Conventions
 

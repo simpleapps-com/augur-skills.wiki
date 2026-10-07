@@ -54,4 +54,4 @@ Recorded as they are found, so the next agent recognises them on sight.
 
 ## Adding to This Page
 
-Testing knowledge is cumulative. When a session surfaces a new edge case, failure pattern, or verification step, add it here in the same session, while the detail is still exact. `/curate-wiki` MUST fold session testing knowledge into this page. A pattern that cost an hour to diagnose and was never written down will cost an hour again.
+Testing knowledge is cumulative. When a session surfaces a new edge case, failure pattern, or verification step, add it here in the same session, while the detail is still exact. `/wiki-curate` MUST fold session testing knowledge into this page. A pattern that cost an hour to diagnose and was never written down will cost an hour again.

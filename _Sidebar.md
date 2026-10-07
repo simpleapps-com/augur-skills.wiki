@@ -6,6 +6,7 @@
 **Architecture**
 - [[Architecture]]
 - [[Plugin-Structure]]
+- [[Plugin-Capabilities]]
 - [[Skill-Format]]
 - [[Marketplace]]
 

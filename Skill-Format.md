@@ -13,7 +13,7 @@ description: Brief description of what the skill does and when to use it
 
 | Field | Rules |
 |-------|-------|
-| `name` | MUST be kebab-case, lowercase letters/numbers/hyphens, max 64 chars. Falls back to directory name if omitted. |
+| `name` | MUST be kebab-case, lowercase letters/numbers/hyphens, max 64 chars, no leading, trailing, or consecutive hyphens, and SHOULD match the directory name ([Agent Skills spec](https://agentskills.io/specification)). Claude Code falls back to the directory name if omitted. |
 | `description` | MUST be human-readable. Claude uses this to decide when to apply the skill. Falls back to first paragraph if omitted. Keep under ~200 chars where possible (see [[#description-and-listing-budget]]). |
 
 ## Optional Frontmatter
@@ -37,6 +37,11 @@ These are Claude Code platform features available to any skill. Fields marked wi
 | `effort` | Effort level override: `low`, `medium`, `high`, `xhigh`, `max` | Skills where reasoning depth matters (e.g., `high` for research, `low` for triage). Levels available depend on model |
 | `shell` | `bash` (default) or `powershell` for `` !`command` `` execution | Cross-platform skills running on Windows |
 | `hooks` | Hooks scoped to this skill's lifecycle | Skills that need pre/post processing (e.g., validation before commit) |
+| `metadata` | Free-form string map (Agent Skills spec) | Client-specific data (e.g., `author`). Not for version; see [[#version-tracking]] |
+| `license` | License name or bundled license file (Agent Skills spec) | Skills distributed outside the org |
+| `compatibility` | Environment requirements, â‰¤500 chars (Agent Skills spec) | Skills needing specific tools, network, or product |
+
+`name`, `description`, `license`, `compatibility`, `metadata`, and `allowed-tools` come from the open [Agent Skills spec](https://agentskills.io/specification), which other agents also read; the rest are Claude Code extensions. The spec caps `description` at 1,024 chars, below Claude Code's 1,536-char listing cap. Commands (`commands/*.md`) do not support `name` or `paths`.
 
 **Note:** `allowed-tools` and `disallowed-tools` are both turn-scoped. The grant or restriction clears when the user sends the next message, even though the skill body [stays in context](#skill-content-lifecycle). For durable rules use `permissions.allow` / `permissions.deny` in `settings.json`. Neither field can remove `EndConversation` while any other tool remains.
 
@@ -55,6 +60,7 @@ Once a skill is invoked, its rendered content enters the conversation and **stay
 - **`${CLAUDE_EFFORT}`**: current effort level (`low`/`medium`/`high`/`xhigh`/`max`). Use to adapt skill content to active effort.
 - **`$ARGUMENTS`**, **`$ARGUMENTS[N]`**, **`$N`**: positional argument substitution. `$0`, `$1` etc. for individual args; `$ARGUMENTS` for the full string.
 - **`$name`**: named argument from the `arguments` frontmatter list.
+- **`${CLAUDE_PROJECT_DIR}`**: project root. **`${CLAUDE_PLUGIN_ROOT}`** / **`${CLAUDE_PLUGIN_DATA}`**: plugin install dir and persistent data dir (plugin skills only). **`${user_config.KEY}`**: a non-sensitive plugin option. These are substituted into the body; they are NOT set in the Bash tool's environment.
 - **`` !`command` ``**: dynamic context injection. Runs a shell command before the skill content is sent to Claude; the output replaces the placeholder. Use `` ```! `` fenced blocks for multi-line commands. Disable repo-wide via `"disableSkillShellExecution": true` in settings.
 - **`ultrathink`**: include this word anywhere in skill content to request deeper reasoning for that turn. Claude Code adds an in-context instruction; the effort level sent to the API is unchanged. `think` / `think hard` / `think more` are NOT keywords and are passed through as ordinary text.
 
@@ -188,7 +194,7 @@ The description uses third-person trigger form ("This skill should be used whenâ
 
 A reference skill is a non-user-invocable skill that other skills and commands load for shared guardrails or conventions. Set `user-invocable: false` to hide it from the `/` menu. It only activates when another skill calls `Skill("name")`.
 
-Example: `git-safety` is a reference skill that enforces "MUST NOT commit without user approval." Commands like `/curate-wiki` and `/implement` load it via `Skill("git-safety")`, ensuring the rule is consistent across all workflows without duplicating it in every command.
+Example: `git-safety` is a reference skill that enforces "MUST NOT commit without user approval." Commands like `/wiki-curate` and `/implement` load it via `Skill("git-safety")`, ensuring the rule is consistent across all workflows without duplicating it in every command.
 
 Use reference skills when a behavioral rule MUST apply across multiple skills or commands. One source of truth, loaded on demand. See [[Plugin-Structure#optional-directories]] for where skills live in the plugin layout.
 
@@ -205,7 +211,7 @@ Rules that follow the pattern (each ends with `Load Skill("X")`):
 | `bash-simplicity` | `bash-simplicity` | One command per call, dedicated tools over shell equivalents |
 | `code-contracts` | `code-contracts` | Formal contracts on load-bearing code; drift is a defect |
 | `git-safety` | `git-safety` | No commits, pushes, or PRs without user approval |
-| `wiki-over-memory` | `wiki` | Shared knowledge goes to wiki/skills, not memory |
+| `wiki-over-memory` | `wiki-conventions` | Shared knowledge goes to wiki/skills, not memory |
 | `work-habits` | `work-habits` | Scope, error overlays, verify before claiming done |
 | `workflow` | `workflow` | Development lifecycle sequence, session knowledge capture |
 
@@ -228,4 +234,6 @@ See [[Plugin-Structure#why-this-structure]] for where rules fit in the plugin la
 
 Skills MUST live at: `plugins/<plugin-name>/skills/<skill-name>/SKILL.md` (see [[Plugin-Structure#directory-layout]]). Files in `commands/` are functionally identical; the platform treats skills and commands equivalently (see [[Plugin-Structure#why-this-structure]]).
 
-Skills are namespaced as `plugin-name:skill-name` (see [[Architecture#conventions]]). Additional reference files MAY be placed alongside SKILL.md in the same directory.
+A skill MUST NOT share a name with a command in the same plugin. Both resolve to `plugin:name`, and one shadows the other: `Skill("name")` then loads the wrong file. Reference skills that back a same-topic command take a suffix (`wiki-conventions` behind `/wiki`, `wip-conventions` behind `/wip`).
+
+Skills are namespaced as `plugin-name:skill-name` (see [[Architecture#conventions]]). Additional reference files MAY be placed alongside SKILL.md in the same directory. The Agent Skills spec's conventional subdirectories are `scripts/` (executable code), `references/` (docs loaded on demand), and `assets/` (templates, data); keep references one level deep from SKILL.md.
