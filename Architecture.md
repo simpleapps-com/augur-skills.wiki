@@ -44,6 +44,21 @@ Skills are namespaced as `plugin-name:skill-name`. This prevents collisions when
 
 See [[Plugin-Structure#directory-layout]] for the required files and directories.
 
+## MCP Servers
+
+The simpleapps plugin ships two MCP servers in `plugins/simpleapps/.mcp.json`. Their tools are named `mcp__plugin_simpleapps_<server>__<tool>`, so a server key MUST NOT be renamed: the `project-defaults` permission allow pattern and the skills both depend on it.
+
+| Server | Runs as | Auth |
+|--------|---------|------|
+| `basecamp` | Local stdio: `uv run ${CLAUDE_PLUGIN_ROOT}/mcp/basecamp.py` | OAuth tokens in `~/.simpleapps/basecamp.json`, first written by `bin/basecamp-auth`. Access tokens expire every 14 days; on a 401 the server refreshes, saves the rotated refresh token, and retries once. If the refresh fails, the user re-runs `basecamp-auth` |
+| `augur-api` | Hosted HTTP: `https://augur-api.io/mcp` | Claude Code's OAuth sign-in on first use (Site ID, username, password). Joomla Super Users only. Headless sessions use a Bearer JWT header instead (see the `augur-api` skill) |
+
+`augur-api` was a local `uvx simpleapps-com-augur-mcp` server until that PyPI package was retired in 2026-10 (#74). The hosted entry carries no header on purpose: OAuth needs nothing in the shipped file, while a Bearer header would need a per-user JWT in it.
+
+A hosted Basecamp server also exists; moving the plugin's `basecamp` entry to it is tracked in #72. Its output (Basecamp's own JSON, `{items, page, more}` paging, attachment content returned inline) differs from the local server's, so skills change with it.
+
+A `.mcp.json` change reaches users only through a release. Until they update, installed copies keep the old server (see [[Testing#testing-an-unreleased-change]]).
+
 ## Distribution
 
 Plugins reach users through Claude Code's marketplace commands:

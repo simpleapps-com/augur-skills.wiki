@@ -25,7 +25,7 @@ Pushing to main triggers CI (`.github/workflows/ci.yml`): `pnpm install --frozen
 
 Release to production. Bumps version, tags, and pushes. The tag triggers the release workflow, which creates a GitHub Release. Plugin consumers install from the marketplace; there is no npm package (see [[Architecture#distribution]]).
 
-**MUST NOT proceed without explicit user approval at every step.**
+**MUST NOT publish unless the user invoked `/publish` or said "publish".** That invocation is the approval for every step below; the agent MUST NOT ask for a second confirmation. It stops only when a prerequisite or check fails.
 
 ### Prerequisites
 
@@ -39,7 +39,7 @@ CalVer: `YYYY.MM.seq` (e.g., `2026.03.19`). See [[Versioning#versioning-scheme-c
 
 ### Steps
 
-1. **Determine new version**: increment `seq` within the current month, or start at `1` for a new month
+1. **Determine new version**: increment `seq` within the current month, or start at `1` for a new month. CalVer fixes the answer, so the agent MUST NOT ask for it
 2. **Bump version** in ALL of these files (MUST match):
    - `VERSION`
    - `.claude-plugin/marketplace.json` (top-level `version` AND each plugin entry `version`)

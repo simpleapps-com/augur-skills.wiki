@@ -40,6 +40,7 @@ augur-skills (marketplace)
 ## Quick Links
 
 - [[Architecture#repo-structure]]: how the marketplace and plugins fit together
+- [[Architecture#mcp-servers]]: the plugin's Basecamp and Augur API MCP servers and how they sign in
 - [[Plugin-Structure#directory-layout]]: required files and directories for a plugin
 - [[Plugin-Structure#hooks]]: hook types, location, and which events accept a matcher
 - [[Plugin-Capabilities]]: everything the platform lets a plugin do, including mods

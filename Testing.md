@@ -22,7 +22,8 @@ Run `pnpm validate`. It MUST exit `PASS`. The full list of what it enforces is i
 Beyond what the validator can check automatically, verify by hand after editing a skill:
 
 - [ ] The `description` leads with the trigger use case, not the skill's mechanics. Truncation cuts from the end (see [[Skill-Format#description-format]])
-- [ ] Any behavioural claim about Claude Code (a settings key, a frontmatter field, a tool name) was verified against the current docs, not recalled. See the `claude-code-docs` skill
+- [ ] Any behavioural claim about Claude Code (a settings key, a frontmatter field, a tool name) was verified against the current docs, not recalled. See the `claude-code-docs` skill and [[Plugin-Capabilities#platform-facts-the-skills-depend-on]]
+- [ ] No always-loaded rule pins tool availability to a version ("X removed in 2.1.N"). State the condition instead ("if Grep is in your tool list"). A version-pinned claim goes stale silently and keeps steering every synced project
 - [ ] Every directive sentence uses an RFC 2119 keyword. Soft directives are silently downgraded by the agents reading them
 - [ ] A rule edit was made in `plugins/<plugin>/rules/` first, then copied to `.claude/rules/`. The reverse order passes validate but makes the plugin copy stale
 
@@ -55,6 +56,11 @@ Recorded as they are found, so the next agent recognises them on sight.
 | CI fails on install while everything passes locally | `pnpm-lock.yaml` is stale. CI uses `--frozen-lockfile` (see [[Deployment#submit]]) |
 | Tag pushed, nothing released | The commit was not pushed. The tag alone does not carry the code |
 | An edited command still behaves like the old version | The session is running the installed, cached plugin, not the working tree. See [[#testing-an-unreleased-change]] |
+| A `tmp/commit-msg.txt` shows up in `git status` of `repo/` or `wiki/` | A `git -C` command was given `tmp/` instead of `../tmp/`, which resolves inside the repo. See [[Development#conventions]] |
+| A `bin/` script gives "permission denied" or `which` cannot find it | It was committed as mode 100644. Fix with `git update-index --chmod=+x <file>`; `git ls-files -s plugins/<plugin>/bin` shows the committed modes. `pnpm validate` does not check modes |
+| A settings write fails with "Unrecognized field: additionalDirectories" | The key was written at the top level; it MUST nest under `permissions` (see [[Plugin-Capabilities#platform-facts-the-skills-depend-on]]) |
+| Teammates stop getting notified on a Basecamp todo after an agent comments | Basecamp 2 resets a todo's subscribers to just the commenter when a comment is posted with `content` only (undocumented). Read the todo's `subscribers[].id` first and send them with the comment. The local `basecamp` MCP's `create_comment` has this bug (#72) |
+| A Basecamp MCP call fails with "Token refresh failed" | The refresh token itself expired or was revoked. The user MUST re-run `basecamp-auth` (see [[Architecture#mcp-servers]]) |
 | A skill's guidance contradicts another skill's | Two skills were edited in separate sessions. Cross-check any shared convention (git safety, Bash rules, `gh` flags) across every skill that repeats it |
 
 ## Adding to This Page

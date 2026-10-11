@@ -107,13 +107,13 @@ For version bumps and releases, see [[Versioning#version-bump-procedure]].
 
 ## Deploy / Release
 
-**MUST NOT deploy without explicit user approval.** The user MUST say "deploy" before committing, tagging, or pushing.
+**MUST NOT deploy unless the user runs `/publish` or says "publish" (or "deploy").** That is the whole approval: the agent MUST NOT ask again, ask which version, or ask whether to proceed.
 
-"Deploy" means: bump version, commit, tag, push. Full procedure in [[Versioning#version-bump-procedure]]. Use `/publish` to execute the procedure with a mandatory verification gate.
+"Deploy" means: bump version, commit, tag, push. Full procedure in [[Versioning#version-bump-procedure]]. Use `/publish` to execute the procedure: pre-flight checks, then release with no second confirmation.
 
 ### Deployment Page Convention **(platform pattern)**
 
-Every project wiki MUST have a `Deployment.md` page defining project-specific steps for `/submit`, `/stage`, and `/publish`. Run `/wiki-curate` to generate it. The command scans the codebase (CI workflows, package.json, deploy scripts) and asks the user about anything it cannot determine. See the `deployment` skill for the expected page format.
+Every project wiki MUST have a `Deployment.md` page defining project-specific steps for `/submit`, `/stage`, and `/publish`. `/stage` reads the page's `## Deploy` section: the heading kept its name when `/deploy` was renamed to `/stage` (#58), so existing project wikis did not break. Run `/wiki-curate` to generate the page. The command scans the codebase (CI workflows, package.json, deploy scripts) and asks the user about anything it cannot determine. See the `deployment` skill for the expected page format.
 
 ### Pre-push Checklist
 
@@ -146,7 +146,7 @@ The simpleapps plugin provides a command-driven workflow for tackling tasks. Eac
 | `/commit-message` | Generate a conventional commit message from staged changes |
 | `/submit` | Commit and create a PR for review |
 | `/stage` | Deploy to staging (merge PRs, trigger staging build) |
-| `/publish` | Version bump, tag, release to production (with verification) |
+| `/publish` | Pre-flight checks, version bump, tag, release to production. No confirmation prompt |
 | `/wiki` | Load the project wiki into context for reference |
 | `/wiki-curate` | Improve wiki, audit CLAUDE.md and rules for context efficiency |
 | `/wiki-audit` | Check wiki health: token budget, cross-links, orphan pages |
@@ -175,6 +175,8 @@ Commands like `/research` and `/discuss` MAY be used at any stage. `/quality`, `
 
 - Commits MUST use conventional format (see [Conventional Commits](https://www.conventionalcommits.org/))
 - Plugins are static markdown directories, NOT pnpm workspaces
+- Scratch files (commit messages, PR and issue bodies) MUST go in the project-level `tmp/`, never `repo/tmp/` or `wiki/tmp/`, where `git add -A` sweeps them into a commit. `git -C repo` resolves `-F` relative to `repo/`, so the commit form is `git -C repo commit -F ../tmp/commit-msg.txt`; `gh` runs from the project root and takes plain `tmp/`
+- Bash calls MUST be one plain command. Claude Code prompts on `&&` even when every part is allowed, and on any `$()`, so a compound command stalls the agent. See `simpleapps:bash-simplicity`
 - `plugins/<plugin>/rules/` is canonical; `.claude/rules/` mirrors the shared rules. Edit the plugin copy, then copy plugin → repo. `pnpm validate` fails on same-named drift
 
 ## Debugging

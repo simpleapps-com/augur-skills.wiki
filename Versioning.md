@@ -37,7 +37,7 @@ The root `package.json` is private and unversioned. It exists only to declare th
 
 ## Version Bump Procedure
 
-**MUST NOT deploy (commit + tag + push) without explicit user approval.** Use `/publish` to execute this procedure with a mandatory verification gate. The gate shows the version transition, included changes, and test status before proceeding.
+**MUST NOT deploy (commit + tag + push) unless the user runs `/publish` or says "publish".** That is the approval; the agent MUST NOT ask again or ask which version (CalVer determines it). Use `/publish` to execute this procedure. Invoking it is the approval: it runs pre-flight checks (version transition, included changes, test status), shows the summary, and publishes without a second confirmation. It stops only when a check fails.
 
 ### Step 1: Edit VERSION
 
