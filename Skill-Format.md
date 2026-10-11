@@ -212,7 +212,7 @@ Rules that follow the pattern (each ends with `Load Skill("X")`):
 | `code-contracts` | `code-contracts` | Formal contracts on load-bearing code; drift is a defect |
 | `git-safety` | `git-safety` | No commits, pushes, or PRs without user approval |
 | `wiki-over-memory` | `wiki-conventions` | Shared knowledge goes to wiki/skills, not memory |
-| `work-habits` | `work-habits` | Scope, error overlays, verify before claiming done |
+| `work-habits` | `work-habits` | Scope, project boundary (`clones/`), error overlays, verify before claiming done |
 | `workflow` | `workflow` | Development lifecycle sequence, session knowledge capture |
 
 Rules that carry their guidance inline, by decision:

@@ -35,27 +35,34 @@ All projects live under `~/projects/` in two groups:
 mkdir -p ~/projects/simpleapps/augur-skills && cd $_
 git clone https://github.com/simpleapps-com/augur-skills.git repo
 git clone https://github.com/simpleapps-com/augur-skills.wiki.git wiki
-mkdir -p wip tmp .simpleapps .claude
+mkdir -p clones goals wip tmp .simpleapps
+ln -s repo/.claude .claude
+ln -s repo/.claude/CLAUDE.md CLAUDE.md
 
 # Install dependencies
-cd repo
-pnpm install
+pnpm --dir repo install
 ```
 
 Each project SHOULD follow this layout:
 ```
 {project}/
+├── CLAUDE.md    # → repo/.claude/CLAUDE.md
+├── .claude      # → repo/.claude (one symlink for the whole folder)
+├── .mcp.json    # → repo/.mcp.json (only when the repo has one)
 ├── repo/        # This repository
 ├── wiki/        # GitHub wiki (cloned separately)
+├── clones/      # Read-only clones of other repos and wikis (not in git)
 ├── goals/       # Active goal tracking, current cycle objectives (not in git)
 ├── wip/         # Work-in-progress files for active tasks; README.md indexes them + open issues (not in git)
 ├── tmp/         # Temporary files, scratch space (not in git)
 └── .simpleapps/ # Config, credentials, site profile (not in git)
 ```
 
-Wiki pages reference repo files and vice versa via relative paths (`../../wiki/`). The `goals/`, `wip/`, `tmp/`, and `.simpleapps/` directories sit outside both git trees, so they cannot be accidentally committed.
+Wiki pages reference repo files and vice versa via relative paths (`../../wiki/`). The `clones/`, `goals/`, `wip/`, `tmp/`, and `.simpleapps/` directories sit outside both git trees, so they cannot be accidentally committed.
 
-Run `/project-init` from any project root to verify and fix the layout automatically. This also syncs plugin rules into `repo/.claude/rules/`, the baseline guardrails that are always loaded (see [[Skill-Format#rules--skills-two-layer-pattern]]).
+Agents MUST stay inside the project folder: other repos and wikis are read through `clones/<name>`, not by path into another project. Each user's local settings live in the committed `repo/.claude/settings.<login>.json`, with `settings.local.json` symlinked to it. The full spec is in the `project-defaults` skill.
+
+Run `/project-init` from any project root to verify and fix the layout automatically. It also syncs plugin rules into `repo/.claude/rules/` (the baseline guardrails that are always loaded, see [[Skill-Format#rules--skills-two-layer-pattern]]), installs dependencies, and points to the repo's `procedures/onboarding.md` when one exists.
 
 ## Commands
 
@@ -125,7 +132,7 @@ The simpleapps plugin provides a command-driven workflow for tackling tasks. Eac
 | Command | Purpose |
 |---------|---------|
 | `/guide` | Learn how we work. Run this first if new to the project |
-| `/project-init` | Verify project layout, sync plugin rules, configure permissions |
+| `/project-init` | Set up or migrate the project layout (`.claude`/`.mcp.json` links, `clones/`, per-user settings), sync plugin rules, install dependencies |
 | `/triage` | Show open PRs and unlinked issues, to pick what to work on; refreshes the `wip/README.md` index |
 | `/wip` | Scaffold a WIP file from a Basecamp URL or GitHub issue |
 | `/research` | Deep web research on best practices. Use anytime |

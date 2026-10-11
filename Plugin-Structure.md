@@ -91,7 +91,7 @@ The platform accepts many more (`displayName`, `dependencies`, `userConfig`, com
 | `references/` | Reference materials consumed by skills at runtime *(not yet active)* |
 | `rules/` | Rule templates synced into projects by `/project-init` (see [[Skill-Format#rules--skills-two-layer-pattern]]). Always loaded, enforcing baseline guardrails. Repo convention, not a platform component |
 | `output-styles/` | Output style markdown files (`goldilocks.md` etc.), selectable via `/output-style` |
-| `.mcp.json` | MCP server definitions; paths use `${CLAUDE_PLUGIN_ROOT}` |
+| `.mcp.json` | MCP server definitions. Local (stdio) servers use `${CLAUDE_PLUGIN_ROOT}` paths; hosted servers use `"type": "http"` and a `url` (e.g., `augur-api`) |
 | `mcp/` | MCP server implementations (e.g., `basecamp.py`). Repo convention; the platform only reads `.mcp.json` |
 | `bin/` | Executables on the Bash tool's `PATH` while the plugin is enabled. Its presence blocks install via claude.ai and Cowork |
 

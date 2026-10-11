@@ -39,6 +39,10 @@ The one path no automated check covers: does the published artifact actually loa
 - [ ] A skill auto-triggers from a natural request, without being invoked by name. This is the check that catches a description that reads well but does not match how anyone actually asks
 - [ ] An output style appears in `/config` and applies when selected
 
+### Testing an unreleased change
+
+The installed plugin is the last released version, cached under `~/.claude/plugins/`. A session started normally runs that copy, not the working tree. To exercise an edited command or skill before release, start Claude Code in a scratch project folder with `claude --plugin-dir <path-to>/repo/plugins/simpleapps`. A layout-changing command such as `/project-init` MUST be tested in a scratch folder and MUST NOT be tried first on a real project.
+
 ## Known Failure Patterns
 
 Recorded as they are found, so the next agent recognises them on sight.
@@ -50,6 +54,7 @@ Recorded as they are found, so the next agent recognises them on sight.
 | `pnpm validate` reports rule drift right after editing a rule | The edit landed in `.claude/rules/` instead of the canonical `plugins/<plugin>/rules/` |
 | CI fails on install while everything passes locally | `pnpm-lock.yaml` is stale. CI uses `--frozen-lockfile` (see [[Deployment#submit]]) |
 | Tag pushed, nothing released | The commit was not pushed. The tag alone does not carry the code |
+| An edited command still behaves like the old version | The session is running the installed, cached plugin, not the working tree. See [[#testing-an-unreleased-change]] |
 | A skill's guidance contradicts another skill's | Two skills were edited in separate sessions. Cross-check any shared convention (git safety, Bash rules, `gh` flags) across every skill that repeats it |
 
 ## Adding to This Page
