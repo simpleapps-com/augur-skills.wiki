@@ -38,7 +38,7 @@ The repo root is the marketplace. `.claude-plugin/marketplace.json` registers al
 
 ### 2. Plugins
 
-Each plugin is a directory under `plugins/`. Plugins bundle related skills, commands, agents, rules, output styles, and MCP servers. They are primarily **static markdown**. The exceptions are MCP servers (e.g., `mcp/basecamp.py`) and the helper scripts in `bin/`, which are runtime code.
+Each plugin is a directory under `plugins/`. Plugins bundle related skills, commands, agents, rules, output styles, and MCP servers. They are primarily **static markdown**. The exceptions are the helper scripts in `bin/` and the retired local MCP server in `mcp/basecamp.py`, which are runtime code.
 
 Skills are namespaced as `plugin-name:skill-name`. This prevents collisions when multiple plugins define skills with similar names.
 
@@ -50,12 +50,12 @@ The simpleapps plugin ships two MCP servers in `plugins/simpleapps/.mcp.json`. T
 
 | Server | Runs as | Auth |
 |--------|---------|------|
-| `basecamp` | Local stdio: `uv run ${CLAUDE_PLUGIN_ROOT}/mcp/basecamp.py` | OAuth tokens in `~/.simpleapps/basecamp.json`, first written by `bin/basecamp-auth`. Access tokens expire every 14 days; on a 401 the server refreshes, saves the rotated refresh token, and retries once. If the refresh fails, the user re-runs `basecamp-auth` |
+| `basecamp` | Hosted HTTP: `https://basecamp2.simpleapps.work/mcp` | Claude Code's OAuth sign-in on first use with the augur_info (SimpleApps staff) account, then a one-time link to the person's own Basecamp account through Launchpad. Every tool runs as that person |
 | `augur-api` | Hosted HTTP: `https://augur-api.io/mcp` | Claude Code's OAuth sign-in on first use (Site ID, username, password). Joomla Super Users only. Headless sessions use a Bearer JWT header instead (see the `augur-api` skill) |
 
-`augur-api` was a local `uvx simpleapps-com-augur-mcp` server until that PyPI package was retired in 2026-10 (#74). The hosted entry carries no header on purpose: OAuth needs nothing in the shipped file, while a Bearer header would need a per-user JWT in it.
+Both servers were local until 2026-10: `augur-api` ran the retired `uvx simpleapps-com-augur-mcp` package (#74), and `basecamp` ran `mcp/basecamp.py` with tokens in `~/.simpleapps/basecamp.json` (#72). Neither hosted entry carries a header, on purpose: the plugin MUST NOT ship secrets, and OAuth needs nothing in the shipped file. `mcp/basecamp.py` and `bin/basecamp-auth` stay in the repo but are no longer wired into `.mcp.json`.
 
-A hosted Basecamp server also exists; moving the plugin's `basecamp` entry to it is tracked in #72. Its output (Basecamp's own JSON, `{items, page, more}` paging, attachment content returned inline) differs from the local server's, so skills change with it.
+The hosted Basecamp server returns Basecamp 2's own JSON (not markdown), pages lists as `{items, page, more}` (callers MUST follow `more`), and returns attachment content inline from `download_attachment` instead of saving files. The `basecamp` skill documents the details.
 
 A `.mcp.json` change reaches users only through a release. Until they update, installed copies keep the old server (see [[Testing#testing-an-unreleased-change]]).
 
