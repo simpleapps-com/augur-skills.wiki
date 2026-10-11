@@ -60,7 +60,7 @@ Each project SHOULD follow this layout:
 
 Wiki pages reference repo files and vice versa via relative paths (`../../wiki/`). The `clones/`, `goals/`, `wip/`, `tmp/`, and `.simpleapps/` directories sit outside both git trees, so they cannot be accidentally committed.
 
-Agents MUST stay inside the project folder: other repos and wikis are read through `clones/<name>`, not by path into another project. Each user's local settings live in the committed `repo/.claude/settings.<login>.json`, with `settings.local.json` symlinked to it. The full spec is in the `project-defaults` skill.
+Agents MUST stay inside the project folder: other repos and wikis are read through `clones/<name>`, not by path into another project. Each user's local settings live in the committed `repo/.claude/settings.<login>.json` (`<login>` from `gh api user --jq .login`), with `settings.local.json` symlinked to it and gitignored. Because it is committed, `settings.<login>.json` MUST NOT hold secrets; tokens and API keys go in `~/.claude/settings.json`. The gitignored `settings.local.json` is hidden from the `@` file picker, so edit `settings.<login>.json` directly. `CLAUDE.md` is reachable through both the root link and `.claude/CLAUDE.md` but loads once. The full spec is in the `project-defaults` skill.
 
 Run `/project-init` from any project root to verify and fix the layout automatically. It also syncs plugin rules into `repo/.claude/rules/` (the baseline guardrails that are always loaded, see [[Skill-Format#rules--skills-two-layer-pattern]]), installs dependencies, and points to the repo's `procedures/onboarding.md` when one exists.
 
