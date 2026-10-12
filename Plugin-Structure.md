@@ -12,7 +12,7 @@ Each directory type serves a distinct purpose in how Claude Code loads and uses 
 - **`commands/`**: also creates `/slash-commands`. Functionally identical to skills, both paths work. Skills are the recommended path for new work; existing commands keep working.
 - **`agents/`**: subagent definitions spawned via the Agent tool for parallel or isolated work. *(Directory exists but is empty; no plugin ships an agent yet.)*
 - **`references/`**: supporting content that skills load on demand. Keeps SKILL.md files lean while providing deep context when needed. The same pattern works inline: any `.md` file alongside SKILL.md (referenced from it) loads only when Claude reads it. See [[Skill-Format#content]] on progressive disclosure. *(`references/` directory documented for future use, not yet active in any plugin.)*
-- **`hooks/`**: event handlers the harness fires on lifecycle events. No plugin ships one yet. See [[#hooks]] for the mechanics.
+- **`hooks/`**: event handlers the harness fires on lifecycle events, and the module list that makes a plugin a mod. `simpleapps-statusline` uses it for its mod; no plugin ships a settings hook yet. See [[#hooks]] for the mechanics.
 - **`rules/`**: rule templates synced into project `repo/.claude/rules/` by `/project-init`. Rules are always loaded into context, so they enforce baseline guardrails without depending on a skill being invoked. A rule SHOULD be a lightweight trigger that invokes a full skill for detail (see [[Skill-Format#rules--skills-two-layer-pattern]]). **Rules are plain markdown with NO YAML frontmatter.** Because they load unconditionally, `description`/`globs` (the Cursor `.mdc` conditional-attach convention) have no effect here and are forbidden; `scripts/validate.mjs` enforces this. Run `ls plugins/simpleapps/rules/` for the current set. Every rule is paid on every prompt, so a new rule MUST justify that standing cost.
 
 Separating these concerns means Claude loads only what's relevant to the current task, keeping context windows efficient.
@@ -87,7 +87,7 @@ The platform accepts many more (`displayName`, `dependencies`, `userConfig`, com
 |-----------|---------|
 | `commands/` | Markdown slash command files (e.g., `commit-message.md`) |
 | `agents/` | Subagent definition files (placeholder, not yet used) |
-| `hooks/` | `hooks.json` declaring event handlers (see [[#hooks]]) *(not yet active)* |
+| `hooks/` | `hooks.json` declaring event handlers or mod `modules` (see [[#hooks]]). Used by `simpleapps-statusline` |
 | `references/` | Reference materials consumed by skills at runtime *(not yet active)* |
 | `rules/` | Rule templates synced into projects by `/project-init` (see [[Skill-Format#rules--skills-two-layer-pattern]]). Always loaded, enforcing baseline guardrails. Repo convention, not a platform component |
 | `output-styles/` | Output style markdown files (`goldilocks.md` etc.), selectable via `/output-style` |
@@ -97,7 +97,7 @@ The platform accepts many more (`displayName`, `dependencies`, `userConfig`, com
 
 ## Hooks
 
-No plugin in this repo ships hooks yet. The mechanics are recorded here so the first one does not start from research.
+No plugin in this repo ships settings hooks yet. `simpleapps-statusline` uses `hooks/hooks.json` only to load a mod module (see **Mods** below). The mechanics are recorded here so the first settings hook does not start from research.
 
 A hook is a **deterministic trigger**. The harness fires it on an event and the model has no say. That makes hooks the only way to guarantee an action on every occurrence of something. A rule guarantees only presence in context, which is a weaker thing (see [[Architecture#context-efficiency]]).
 
@@ -113,6 +113,14 @@ A hook is a **deterministic trigger**. The harness fires it on an event and the 
 
 **Choosing the event.** A check needs a comparison target. `Stop` receives `last_assistant_message`, which is the final response text and nothing else, so it can verify the shape of a report but cannot detect work that was never done. Put that kind of check where the criteria already exist (see [[Development#workflow-commands]]), not in a hook.
 
-**Mods.** The same `hooks/hooks.json` MAY list a JS/TS module under `modules`, making the plugin a mod: in-process functions that can draw UI and intercept events. See [[Plugin-Capabilities#mods]].
+**Mods.** The same `hooks/hooks.json` MAY list a JS/TS module under `modules`, making the plugin a mod: in-process functions that can draw UI and intercept events. See [[Plugin-Capabilities#mods]]. This repo's conventions, from `simpleapps-statusline`:
+
+- A mod MUST be its own plugin, so users can disable it without losing the skills.
+- Layout: `.claude-plugin/plugin.json` (with `types` when it keeps `$.state`), `hooks/hooks.json`, `hooks/register.tsx`, `types/index.d.ts`, `tests/*.test.ts`, `README.md`.
+- `claude plugin validate --strict`, `claude plugin test`, and a `tsc` run against the generated types MUST pass before pushing (see [[Testing#test-tiers]]). CI does not run them; in CI, `pnpm quality` only lints and formats a mod, and `pnpm validate` only checks its version. `claude plugin test` does not type-check, so test stubs drift from the real API silently without the `tsc` run.
+- A drawn row SHOULD use `flexWrap="wrap"` with `flexShrink={0}` parts, so a narrow terminal moves whole parts down instead of splitting words. A resize redraws a moment later; capture after a short wait when checking it in tmux.
+- The `atom` key's `plugin` and the `PluginState` key MUST equal the plugin `name`.
+- The API types Claude Code generates under `--plugin-dir` (`.claude-plugin/types/`, `tsconfig.json`) are gitignored. Without them the editor reports `Cannot find module 'claude-code'`; that is not a defect. Tests import the mod without the `.tsx` extension (`../hooks/register`), which the generated tsconfig requires.
+- Give the mod a text `/command` that prints what it draws, so `claude -p "/<command>"` can check it.
 
 Reference: [Hooks](https://code.claude.com/docs/en/hooks), [Plugins](https://code.claude.com/docs/en/plugins-reference).

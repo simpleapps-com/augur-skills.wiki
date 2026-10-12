@@ -5,14 +5,16 @@ How to work on and contribute to augur-skills. Read this before making changes.
 ## Why These Tools?
 
 - **pnpm** over npm/yarn: faster installs, strict dependency resolution, and `pnpm <script>` is pre-approved for agents (see `simpleapps:bash-simplicity`)
-- **Plain markdown** over any framework: Claude Code loads skills directly. There is no compile step, no bundler, and no test runner. The only executable code in the repo is `scripts/validate.mjs` and the plugin's own `mcp/` and `bin/` helpers
+- **Plain markdown** over any framework: Claude Code loads skills directly. There is no compile step and no bundler. The executable code is `scripts/validate.mjs`, the `simpleapps` plugin's `mcp/` and `bin/` helpers, and the `simpleapps-statusline` mod (TypeScript Claude Code loads directly, tested with `claude plugin test`)
 
 ## Tech Stack
 
 | Tool | Purpose |
 |------|---------|
-| **pnpm** | Package manager; runs the validator and installs the git hooks |
-| **lefthook** | Pre-push hook. The repo's only dependency |
+| **pnpm** | Package manager; runs the checks and installs the git hooks |
+| **lefthook** | Pre-push hook running `pnpm quality` |
+| **ESLint, Prettier, TypeScript** | Lint and format all code (`scripts/` and mods) and type-check `scripts/` with `@simpleapps-com/augur-config`, as simpleapps-work does. Mods are type-checked locally (see below). Markdown is excluded from Prettier (`.prettierignore`) |
+| **knip** | Dead code and unused dependencies |
 | **Node 24+** | Runtime for `scripts/validate.mjs`. `engines` requires `>=24.0.0`; CI runs on 24 only |
 | **pnpm 9+** | `engines` requires `>=9.0.0` |
 
@@ -67,13 +69,19 @@ Run `/project-init` from any project root to verify and fix the layout automatic
 ## Commands
 
 ```bash
-pnpm install            # Install dependencies (lefthook only)
-pnpm validate           # Plugin validator (see below): the repo's only check
+pnpm install            # Install dependencies
+pnpm quality            # format:check, lint, typecheck, knip, test, validate: what CI and pre-push run
+pnpm test               # scripts/*.test.mjs with node --test; fails under 100% line/branch/function coverage
+pnpm validate           # Plugin validator (see below)
+pnpm format             # Fix formatting
+pnpm lint:fix           # Fix lint where possible
 ```
+
+`typecheck` covers `scripts/` and the config files. It does NOT cover mods: their `claude-code` types exist only after `claude --plugin-dir` generates them, so mods are checked with `claude plugin validate --strict` and `claude plugin test`, locally (see [[Testing#test-tiers]]). The team complexity limit (10) is an ESLint error for `.mjs` files.
 
 ### pnpm validate
 
-`scripts/validate.mjs` is this repo's only automated check. Everything it catches is invisible to a compiler, because plugins are static markdown. It fails the build on:
+`scripts/validate.mjs` checks the markdown side. Everything it catches is invisible to a compiler and a linter, because skills, commands, and rules are static markdown. It fails the build on:
 
 - Version drift across `VERSION`, `marketplace.json` (top level AND every plugin entry), and each `plugin.json`
 - SKILL.md frontmatter problems: missing `name`/`description`, a `name` that does not match its directory, a non-kebab-case `name`
@@ -84,7 +92,7 @@ pnpm validate           # Plugin validator (see below): the repo's only check
 - Drift between `plugins/<plugin>/rules/` (canonical) and the `.claude/rules/` mirror, comparing same-named files only
 - `.claude/CLAUDE.md` over 200 lines
 
-MUST run `pnpm validate` after editing any skill, command, rule, or version field. `git push` runs it automatically (see [[#pre-push-checklist]]), so skipping it locally just moves the failure later.
+MUST run `pnpm quality` (or at least `pnpm validate`) after editing any skill, command, rule, script, or version field. `git push` runs `pnpm quality` automatically (see [[#pre-push-checklist]]), so skipping it locally just moves the failure later.
 
 `pnpm validate` does NOT cover `plugins/<plugin>/output-styles/`. Output style frontmatter is unchecked; verify it by hand (see [[Testing#tier-1-checklist-structure]]).
 
@@ -92,7 +100,7 @@ MUST run `pnpm validate` after editing any skill, command, rule, or version fiel
 
 1. Create a branch or work on `main` (small team, direct push is fine)
 2. Make changes: edit skills, commands, rules, or output styles (all markdown)
-3. Run `pnpm validate` before committing
+3. Run `pnpm quality` before committing (plus the local mod checks after a mod change, see [[Testing#test-tiers]])
 4. Commit using conventional format (see [[#conventions]])
 5. Push to `main`
 
@@ -117,9 +125,9 @@ Every project wiki MUST have a `Deployment.md` page defining project-specific st
 
 ### Pre-push Checklist
 
-`lefthook.yml` installs a **pre-push hook** that runs `pnpm validate`. A push that fails it is rejected locally, before anything reaches GitHub. Run it yourself first so the failure arrives while you still have context:
+`lefthook.yml` installs a **pre-push hook** that runs `pnpm quality`. A push that fails it is rejected locally, before anything reaches GitHub. Run it yourself first so the failure arrives while you still have context:
 
-1. `pnpm validate` MUST pass (see [[#pnpm-validate]])
+1. `pnpm quality` MUST pass (see [[#commands]]); after a mod change, `claude plugin validate --strict` and `claude plugin test` on it MUST pass too
 2. Run `gh auth setup-git` before pushing (handles expired HTTPS credentials)
 3. Push the commit, then the tag, as two separate commands: `git push origin main`, then `git push origin vYYYY.MM.seq`
 

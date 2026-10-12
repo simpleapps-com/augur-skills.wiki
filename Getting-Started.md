@@ -9,6 +9,11 @@ Install and use augur-skills.
 /plugin install <plugin>@augur-skills
 ```
 
+| Plugin | Install | Gives you |
+|--------|---------|-----------|
+| `simpleapps` | `/plugin install simpleapps@augur-skills` | The workflow: skills, commands, rules, output styles, MCP servers |
+| `simpleapps-statusline` | `/plugin install simpleapps-statusline@augur-skills`, then `/reload-plugins` | Two status lines under the prompt (a mod, Claude Code 2.1.287+). Then delete `statusLine` from `~/.claude/settings.json`. In an untrusted folder it loads only after the trust prompt |
+
 That is the only distribution channel. There is no npm package: the CLI that used to publish to `@simpleapps-com/augur-skills` was removed, and anything still on the registry is stale (see [[Architecture#distribution]]).
 
 ## Troubleshooting

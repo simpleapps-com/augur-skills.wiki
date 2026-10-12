@@ -8,16 +8,17 @@ This repo has no browser UI, so there is no Chrome E2E pass. The equivalent risk
 
 | Tier | Command | Covers | Runtime |
 |------|---------|--------|---------|
-| 1. Structure | `pnpm validate` | Frontmatter, naming, token budgets, `Skill()` references, version sync, rule drift | Instant |
+| 1. Structure | `pnpm quality` | Format, lint, type-check, knip (dead code), `pnpm test` (the validator's own tests, 100% coverage required), and `pnpm validate`: frontmatter, naming, token budgets, `Skill()` references, version sync, rule drift | Seconds |
+| 1b. Mods | `claude plugin validate --strict plugins/<mod>`, `claude plugin test plugins/<mod>`, and `pnpm exec tsc -p plugins/<mod>/tsconfig.json --noEmit` (after `claude --plugin-dir` has generated the API types) | A mod plugin's manifest, hooks, API calls, its `*.test.ts`, and its types against the real `claude-code` API | Seconds |
 | 2. Install | Manual, see below | The artifact works in a real Claude Code session | Minutes |
 
-Tier 1 runs in CI and in the lefthook pre-push hook. Tier 2 does not run anywhere automatically, which makes it the tier most worth doing by hand before a release.
+Tier 1 runs in CI and in the lefthook pre-push hook. Tier 1b runs only locally: CI has no Claude Code, so it MUST be run by hand after any change under a mod plugin (today `simpleapps-statusline`). Tier 2 does not run anywhere automatically, which makes it the tier most worth doing by hand before a release.
 
-There are no unit tests, no coverage thresholds, and no build. The repo is static markdown plus one validator script; the TypeScript CLI that carried tiers 2 through 4 was removed along with the npm channel.
+`scripts/validate.mjs` and each mod have unit tests. `pnpm test` enforces 100% coverage on `scripts/`. `claude plugin test` reports no coverage, so a mod's tests MUST cover each fallback path by hand (no reading yet, failed command, cached value, non-GitHub remote, error reply). There is no build; the TypeScript CLI that carried the old tiers 2 through 4 was removed along with the npm channel.
 
 ## Tier 1 checklist: structure
 
-Run `pnpm validate`. It MUST exit `PASS`. The full list of what it enforces is in [[Development#pnpm-validate]]. When it fails, fix the source; MUST NOT edit the validator to make a failure go away.
+Run `pnpm quality`. It MUST pass, ending with `pnpm validate` printing `PASS`. The full list of what it enforces is in [[Development#pnpm-validate]]. When it fails, fix the source; MUST NOT edit the validator to make a failure go away.
 
 Beyond what the validator can check automatically, verify by hand after editing a skill:
 

@@ -58,7 +58,7 @@ Stage all 3 versioned files and commit with message `chore: bump version to YYYY
 
 Tag as `vYYYY.MM.seq`, then push both the commit and the tag. If push fails with 401/403, run `gh auth setup-git` first.
 
-See [[Development#pre-push-checklist]]. `pnpm validate` MUST pass before pushing.
+See [[Development#pre-push-checklist]]. `pnpm quality` MUST pass before pushing: the pre-push hook runs it, so a lint or format failure rejects the release push.
 
 ## Release Workflow
 

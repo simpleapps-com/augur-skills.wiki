@@ -26,7 +26,8 @@ augur-skills/
 │       ├── mcp/
 │       └── bin/
 ├── scripts/
-│   └── validate.mjs         # The repo's only automated check
+│   ├── validate.mjs         # Plugin validator (markdown-side checks)
+│   └── validate.test.mjs    # Its tests, 100% coverage
 └── VERSION                  # Canonical version (all other version fields MUST match)
 ```
 
@@ -38,7 +39,14 @@ The repo root is the marketplace. `.claude-plugin/marketplace.json` registers al
 
 ### 2. Plugins
 
-Each plugin is a directory under `plugins/`. Plugins bundle related skills, commands, agents, rules, output styles, and MCP servers. They are primarily **static markdown**. The exceptions are the helper scripts in `bin/` and the retired local MCP server in `mcp/basecamp.py`, which are runtime code.
+Each plugin is a directory under `plugins/`. Plugins bundle related skills, commands, agents, rules, output styles, MCP servers, and mods. They are primarily **static markdown**. The exceptions are runtime code: the helper scripts in `simpleapps/bin/`, the retired local MCP server in `simpleapps/mcp/basecamp.py`, and the `simpleapps-statusline` mod.
+
+| Plugin | Holds |
+|--------|-------|
+| `simpleapps` | The workflow: skills, commands, rules, output styles, MCP servers, `bin/` helpers |
+| `simpleapps-statusline` | One mod (`hooks/register.tsx`) drawing two status lines under the prompt, with its tests. Separate so it can be turned off on its own (#75) |
+
+Every plugin ships at the one `VERSION` (see [[Versioning#versioned-files]]), so a release bumps both even when only one changed.
 
 Skills are namespaced as `plugin-name:skill-name`. This prevents collisions when multiple plugins define skills with similar names.
 
@@ -81,4 +89,4 @@ Skill **descriptions** are also always loaded, so Claude can decide when to invo
 - Skills MUST live in `plugins/<name>/skills/<skill-name>/SKILL.md`
 - Commits MUST use conventional format (see [Conventional Commits](https://www.conventionalcommits.org/))
 - Version MUST use CalVer (YYYY.MM.seq) and be managed via `VERSION` file (see [[Versioning#versioning-scheme-calver]])
-- `pnpm validate` MUST pass before every push. It is the repo's only automated check (see [[Development#pnpm-validate]])
+- `pnpm quality` (format, lint, typecheck, knip, tests, `pnpm validate`) MUST pass before every push; the pre-push hook and CI run it (see [[Development#commands]])
